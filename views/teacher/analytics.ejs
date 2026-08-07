@@ -1,0 +1,115 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- Import Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row g-4">
+      <!-- Teacher Sidebar -->
+      <%- include('../partials/teacher-sidebar') %>
+
+      <!-- Analytics Main Panel -->
+      <div class="col-lg-9">
+        
+        <!-- Header Actions -->
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+          <div>
+            <h1 class="h3 fw-bold text-success-emphasis mb-1">Classroom Insights & Analytics</h1>
+            <p class="text-secondary small mb-0">Monitor class rosters progress, active participants counts, and score averages.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="/teacher/analytics/export" class="btn btn-outline-success rounded-pill px-4 shadow-sm fw-bold btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+            <button onclick="window.print();" class="btn btn-success  rounded-pill px-4 shadow-sm fw-bold btn-sm"><i class="bi bi-printer"></i> Print Report</button>
+          </div>
+        </div>
+
+        <!-- Roster aggregates row -->
+        <div class="row g-4 mb-4 text-center">
+          <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 ">
+              <span class="text-secondary small d-block mb-1">Total Students</span>
+              <strong class="h3 fw-bold text-primary"><%= stats.totalStudents %></strong>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 ">
+              <span class="text-secondary small d-block mb-1">Active Students</span>
+              <strong class="h3 fw-bold text-success"><%= stats.activeStudents %></strong>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 ">
+              <span class="text-secondary small d-block mb-1">Class Average</span>
+              <strong class="h3 fw-bold text-primary"><%= stats.averageQuizScore %>%</strong>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 ">
+              <span class="text-secondary small d-block mb-1">Pending Reviews</span>
+              <strong class="h3 fw-bold text-warning"><%= stats.pendingReviewsCount %></strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- XP Distribution chart -->
+        <div class="row g-4 mb-5">
+          <div class="col-md-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4  h-100">
+              <h3 class="h6 fw-bold text-success-emphasis border-bottom pb-2 mb-3">Student XP Distribution</h3>
+              <div style="position: relative; height: 260px;">
+                <canvas id="xpBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick facts -->
+          <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4  h-100">
+              <h3 class="h6 fw-bold text-success-emphasis border-bottom pb-2 mb-3">Class Performance Snapshot</h3>
+              
+              <div class="list-group list-group-flush small text-secondary">
+                <div class="list-group-item px-0 py-2.5 bg-transparent d-flex justify-content-between">
+                  <span>Class Completion Rate:</span>
+                  <strong class=""><%= stats.classCompletionRate %>%</strong>
+                </div>
+                <div class="list-group-item px-0 py-2.5 bg-transparent d-flex justify-content-between">
+                  <span>Inactive Students (7d+):</span>
+                  <strong class="text-danger"><%= stats.inactiveStudents %></strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('xpBarChart').getContext('2d');
+    const chartData = <%- xpDistribution %>;
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: chartData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 }
+          }
+        }
+      }
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

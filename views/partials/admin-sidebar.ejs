@@ -1,0 +1,84 @@
+<nav class="sidebar py-4 d-flex flex-column h-100 shadow-sm">
+  <!-- Profile Card -->
+  <div class="px-4 mb-4 text-center">
+    <div class="position-relative d-inline-block mb-3">
+      <img src="<%= userDoc.avatarUrl || '/images/default-avatar.png' %>" alt="Profile" class="rounded-circle border border-3 border-white shadow-sm" width="80" height="80" style="object-fit: cover;">
+      <span class="position-absolute bottom-0 end-0 p-1 bg-danger border border-white rounded-circle"></span>
+    </div>
+    <h6 class="fw-bold mb-1 fs-5"><%= userDoc.fullName %></h6>
+    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1"><i class="bi bi-shield-lock-fill me-1"></i>Admin</span>
+  </div>
+
+  <div class="flex-grow-1 px-3 overflow-y-auto" style="scrollbar-width: thin;">
+    <div class="nav flex-column nav-pills gap-1">
+      <!-- PLATFORM OVERVIEW -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-2 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Platform Overview</div>
+      <a href="/admin/dashboard" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/dashboard' ? 'active' : '' %>">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a href="/admin/analytics" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/analytics' ? 'active' : '' %>">
+        <i class="bi bi-graph-up"></i> Analytics
+      </a>
+      <a href="/admin/health" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/health' ? 'active' : '' %>">
+        <i class="bi bi-heart-pulse"></i> Platform Health
+      </a>
+
+      <!-- USER MANAGEMENT -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">User Management</div>
+      <a href="/admin/users" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/users' ? 'active' : '' %>">
+        <i class="bi bi-people"></i> All Users
+      </a>
+      <a href="/admin/approvals" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/approvals' ? 'active' : '' %>">
+        <i class="bi bi-person-check"></i> Pending Approvals
+      </a>
+      <a href="/admin/teachers" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/teachers' ? 'active' : '' %>">
+        <i class="bi bi-person-workspace"></i> Teachers
+      </a>
+      <a href="/admin/students" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/students' ? 'active' : '' %>">
+        <i class="bi bi-mortarboard"></i> Students
+      </a>
+
+      <!-- ACADEMIC -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Academic</div>
+      <a href="/admin/subjects" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/subjects' ? 'active' : '' %>">
+        <i class="bi bi-book"></i> Classes & Subjects
+      </a>
+      <a href="/admin/courses" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/courses' ? 'active' : '' %>">
+        <i class="bi bi-collection-play"></i> Courses
+      </a>
+      <a href="/admin/tests" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/tests' ? 'active' : '' %>">
+        <i class="bi bi-ui-checks-grid"></i> Tests
+      </a>
+
+      <!-- PLATFORM -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Platform</div>
+      <a href="/admin/certificates" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/certificates' ? 'active' : '' %>">
+        <i class="bi bi-award"></i> Certificates
+      </a>
+      <a href="/admin/announcements" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/announcements' ? 'active' : '' %>">
+        <i class="bi bi-megaphone"></i> Announcements
+      </a>
+      <a href="/admin/storage" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/storage' ? 'active' : '' %>">
+        <i class="bi bi-hdd-network"></i> Storage Usage
+      </a>
+
+      <!-- AI MANAGEMENT -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">AI Management</div>
+      <a href="/admin/ai-audit" class="nav-link text-primary <%= typeof path !== 'undefined' && path === '/admin/ai-audit' ? 'active' : '' %>">
+        <i class="bi bi-robot"></i> AI Usage Audit
+      </a>
+      <a href="/admin/ai-settings" class="nav-link text-primary <%= typeof path !== 'undefined' && path === '/admin/ai-settings' ? 'active' : '' %>">
+        <i class="bi bi-gear-wide-connected"></i> AI Settings
+      </a>
+
+      <!-- OTHER -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Other</div>
+      <a href="/admin/reports" class="nav-link <%= typeof path !== 'undefined' && path === '/admin/reports' ? 'active' : '' %>">
+        <i class="bi bi-file-bar-graph"></i> Reports
+      </a>
+      <a href="/profile" class="nav-link <%= typeof path !== 'undefined' && path === '/profile' ? 'active' : '' %>">
+        <i class="bi bi-person-gear"></i> Profile
+      </a>
+    </div>
+  </div>
+</nav>

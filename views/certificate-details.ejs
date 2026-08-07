@@ -1,0 +1,82 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row g-4">
+      <!-- Student Sidebar -->
+      <%- include('./partials/student-sidebar') %>
+
+      <!-- Workspace Panel -->
+      <div class="col-lg-9">
+        
+        <!-- Navigation Back -->
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+          <a href="/certificates" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-arrow-left"></i> Back to Certificates</a>
+          
+          <% if (certificate.status !== 'revoked') { %>
+            <a href="/certificates/download/<%= certificate.certificateId %>" target="_blank" class="btn btn-success  btn-sm rounded-pill px-4 shadow-sm fw-bold"><i class="bi bi-download"></i> Download PDF</a>
+          <% } %>
+        </div>
+
+        <!-- Details Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 ">
+          
+          <div class="row g-4 align-items-center">
+            <!-- Left Info -->
+            <div class="col-md-8">
+              
+              <% if (certificate.status === 'revoked') { %>
+                <div class="alert alert-danger rounded-4 p-3 mb-4" role="alert">
+                  <h4 class="h6 fw-bold alert-heading mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Certificate Revoked</h4>
+                  <p class="small mb-0">Reason: <%= certificate.revocationReason %></p>
+                </div>
+              <% } %>
+
+              <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1.5 small mb-3"><%= certificate.type.toUpperCase() %></span>
+              <h2 class="h3 fw-bold  mb-2"><%= certificate.title %></h2>
+              <p class="text-secondary leading-relaxed mb-4"><%= certificate.description %></p>
+
+              <hr class="my-4">
+
+              <div class="row g-3 small text-secondary">
+                <div class="col-6">
+                  <span class="text-secondary-theme d-block">Student Name</span>
+                  <strong class=""><%= certificate.userName %></strong>
+                </div>
+                <div class="col-6">
+                  <span class="text-secondary-theme d-block">Certificate Number</span>
+                  <strong class=""><%= certificate.certificateNumber %></strong>
+                </div>
+                <div class="col-6">
+                  <span class="text-secondary-theme d-block">Issue Date</span>
+                  <strong class=""><%= new Date(certificate.issueDate).toLocaleDateString() %></strong>
+                </div>
+                <div class="col-6">
+                  <span class="text-secondary-theme d-block">Issuer</span>
+                  <strong class=""><%= certificate.issuer %></strong>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right QR code -->
+            <div class="col-md-4 text-center border-start-md">
+              <span class="d-block small text-secondary-theme fw-semibold mb-2">Digital Verification QR</span>
+              <div class=" p-3 rounded-4 inline-block mb-3 border shadow-xs">
+                <img src="<%= certificate.qrCodeUrl %>" class="img-fluid" style="max-width: 160px;" alt="QR Code">
+              </div>
+              <a href="/verify/<%= certificate.verificationCode %>" class="btn btn-outline-secondary btn-xs rounded-pill px-3"><i class="bi bi-shield-check"></i> Verify Online</a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

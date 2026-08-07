@@ -1,0 +1,95 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+    <div class="row g-4">
+      <%- include('../partials/teacher-sidebar') %>
+
+      <div class="col-lg-9">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="/homework/manage" class="btn btn-outline-secondary rounded-pill btn-sm">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </a>
+            <h2 class="h4 fw-bold  mb-0">Create New Assignment</h2>
+          </div>
+
+          <% if (error) { %>
+            <div class="alert alert-danger rounded-3 mb-3"><i class="bi bi-exclamation-triangle me-2"></i><%= error %></div>
+          <% } %>
+
+          <form method="POST" action="/homework/create" enctype="multipart/form-data">
+            
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Assignment Title <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control rounded-3" placeholder="e.g. Chapter 4 Homework - Newton's Laws" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Description / Instructions</label>
+              <textarea name="description" class="form-control rounded-3" rows="4" placeholder="Describe what students need to do..."></textarea>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Link to Course</label>
+                <select name="courseId" class="form-select rounded-3">
+                  <option value="">-- No specific course --</option>
+                  <% courses.forEach(c => { %>
+                    <option value="<%= c.id %>"><%= c.title %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Target Class</label>
+                <select name="classId" class="form-select rounded-3">
+                  <option value="">-- All Classes --</option>
+                  <% classes.forEach(cls => { %>
+                    <option value="<%= cls.id %>">Class <%= cls.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Due Date <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="dueDate" class="form-control rounded-3" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Maximum Marks</label>
+                <input type="number" name="maxMarks" class="form-control rounded-3" value="100" min="1" max="1000">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Attachment (Optional)</label>
+              <input type="file" name="attachment" class="form-control rounded-3" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.png,.zip">
+              <small class="text-secondary-theme">Max 50MB. Students can download this file.</small>
+            </div>
+
+            <div class="mb-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="allowLateSubmission" id="lateCheck" value="true">
+                <label class="form-check-label fw-medium" for="lateCheck">
+                  Allow Late Submissions
+                </label>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                <i class="bi bi-check2-circle me-1"></i> Create Assignment
+              </button>
+              <a href="/homework/manage" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

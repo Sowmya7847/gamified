@@ -1,0 +1,85 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+    
+    <div class="row g-4">
+      <!-- Student Sidebar -->
+      <%- include('../partials/student-sidebar') %>
+
+      <!-- Certificates Gallery list -->
+      <div class="col-lg-9">
+        
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+          <div>
+            <h1 class="h3 fw-bold text-success-emphasis mb-1">My E-Certificates</h1>
+            <p class="text-secondary small mb-0">Download, print, or share your official environmental accomplishments.</p>
+          </div>
+        </div>
+
+        <% if (certificates.length === 0) { %>
+          <div class="card border-0 shadow-sm rounded-4 p-5 text-center ">
+            <div class="icon-placeholder  text-secondary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+              <i class="bi bi-patch-minus fs-3"></i>
+            </div>
+            <h3 class="h5 fw-bold  mb-1">No Certificates Earned Yet</h3>
+            <p class="text-secondary-theme small mb-4">Complete your first Eco-Challenge or score 100% on a Quiz to unlock certifications!</p>
+            <div class="d-flex gap-2 justify-content-center">
+              <a href="/student/quiz/quiz-list" class="btn btn-success rounded-pill px-4 ">Take Quiz</a>
+              <a href="/student/challenge/challenge-list" class="btn btn-outline-success rounded-pill px-4">Accept Challenge</a>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="row g-4">
+            <% certificates.forEach(cert => { %>
+              <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100  d-flex flex-column hover-translate">
+                  
+                  <!-- Certificate Ribbon Header -->
+                  <div class="card-header bg-success bg-gradient  border-0 py-3 d-flex align-items-center justify-content-between">
+                    <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.65rem;"><%= cert.certificateType.replace('_', ' ') %> Award</span>
+                    <i class="bi bi-patch-check-fill fs-5"></i>
+                  </div>
+
+                  <!-- Details -->
+                  <div class="card-body p-4 d-flex flex-column">
+                    <h3 class="h5 fw-bold  mb-1"><%= cert.title %></h3>
+                    <span class="text-secondary-theme small d-block mb-3">No: <%= cert.certificateNumber %></span>
+                    
+                    <p class="text-secondary small mb-4 flex-grow-1"><%= cert.description %></p>
+                    
+                    <div class=" rounded-3 p-2.5 border small text-secondary-theme mb-4" style="font-size: 0.7rem;">
+                      <div class="d-flex justify-content-between mb-1">
+                        <span>Issued By:</span>
+                        <strong class=""><%= cert.issuedBy %></strong>
+                      </div>
+                      <div class="d-flex justify-content-between">
+                        <span>Issue Date:</span>
+                        <strong class=""><%= new Date(cert.issueDate).toLocaleDateString() %></strong>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto">
+                      <a href="/student/certificates/download/<%= cert.certificateId %>" target="_blank" class="btn btn-success  rounded-pill px-4 btn-sm w-50">
+                        <i class="bi bi-download"></i> Download PDF
+                      </a>
+                      <a href="/verify/<%= cert.certificateId %>" class="btn btn-outline-secondary rounded-pill px-3 btn-sm w-50">
+                        <i class="bi bi-qr-code"></i> Verification Details
+                      </a>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

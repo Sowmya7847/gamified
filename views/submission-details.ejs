@@ -1,0 +1,132 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Feedback success toast alerts -->
+    <% if (success) { %>
+      <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+
+    <!-- Header Actions -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <a href="/student/challenge/submission-history" class="text-success text-decoration-none small fw-semibold"><i class="bi bi-arrow-left"></i> Back to Submissions</a>
+        <h1 class="h2 fw-bold text-success-emphasis mt-2 mb-0">Submission Review</h1>
+        <p class="text-secondary small mb-0">Track verification status and review feedback.</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      
+      <!-- Left side: Challenge summary & Student journal -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4  p-4 h-100">
+          <div class="border-bottom pb-3 mb-3">
+            <span class="badge bg-success bg-opacity-10 text-success-emphasis mb-2"><%= challenge.category %></span>
+            <h2 class="h4 fw-bold  mb-1"><%= challenge.title %></h2>
+            <p class="text-secondary-theme small mb-0"><%= challenge.description %></p>
+          </div>
+
+          <h3 class="h6 fw-bold text-secondary text-uppercase mb-2">My Activity Journal:</h3>
+          <p class="  rounded-4 p-3 border mb-4" style="white-space: pre-line;"><%= submission.description %></p>
+
+          <h3 class="h6 fw-bold text-secondary text-uppercase mb-2">Uploaded Evidence:</h3>
+          <% if (!submission.files || submission.files.length === 0) { %>
+            <p class="text-secondary-theme small">No evidence files uploaded.</p>
+          <% } else { %>
+            <div class="d-flex flex-wrap gap-3">
+              <% submission.files.forEach(f => { %>
+                <div class="card border border-2 rounded-4 p-2  text-center align-items-center justify-content-center" style="width: 130px; min-height: 120px;">
+                  <% if (f.type === 'image') { %>
+                    <img src="<%= f.url %>" class="img-fluid rounded-3 mb-2" style="max-height: 60px; object-fit: cover;" alt="Evidence">
+                  <% } else if (f.type === 'video') { %>
+                    <i class="bi bi-file-earmark-play-fill text-primary display-6 mb-1"></i>
+                  <% } else { %>
+                    <i class="bi bi-file-earmark-pdf-fill text-danger display-6 mb-1"></i>
+                  <% } %>
+                  <span class="d-block text-truncate w-100 small text-secondary px-1" style="font-size: 0.65rem;" title="<%= f.name %>"><%= f.name %></span>
+                  <a href="<%= f.url %>" target="_blank" class="btn btn-outline-success btn-xs mt-1.5 rounded-pill px-2.5" style="font-size: 0.65rem;">Open</a>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Right side: Grading status panel -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4  p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <h3 class="h6 fw-bold text-success-emphasis border-bottom pb-2 mb-3">Verification Details</h3>
+            
+            <!-- Overall Status -->
+            <div class="text-center py-4 mb-4  rounded-4 border">
+              <span class="text-secondary small d-block mb-1">Submission Status</span>
+              
+              <% if (submission.status === 'pending') { %>
+                <div class="h4 fw-bold text-warning-emphasis"><i class="bi bi-hourglass-split"></i> Pending Review</div>
+                <span class="text-secondary-theme small">Your teacher is currently reviewing your evidence files.</span>
+              <% } else if (submission.status === 'approved') { %>
+                <div class="h4 fw-bold text-success"><i class="bi bi-check-circle-fill"></i> Approved</div>
+                <span class="text-secondary-theme small">Participation points have been added to your profile.</span>
+              <% } else if (submission.status === 'resubmit_requested') { %>
+                <div class="h4 fw-bold text-info-emphasis"><i class="bi bi-arrow-counterclockwise"></i> Resubmit Requested</div>
+                <span class="text-secondary-theme small">Please edit your details and submit again.</span>
+              <% } else { %>
+                <div class="h4 fw-bold text-danger"><i class="bi bi-x-circle-fill"></i> Rejected</div>
+                <span class="text-secondary-theme small">This submission did not pass the criteria checks.</span>
+              <% } %>
+            </div>
+
+            <!-- Scoring and dates -->
+            <ul class="list-group list-group-flush small mb-4">
+              <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                <span class="text-secondary">Base Points Reward:</span>
+                <span class="fw-bold "><%= challenge.points %> Pts</span>
+              </li>
+              <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                <span class="text-secondary">Points Awarded:</span>
+                <span class="fw-bold text-success"><%= submission.pointsAwarded %> Pts</span>
+              </li>
+              <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                <span class="text-secondary">Submission Date:</span>
+                <span class="fw-semibold "><%= submission.submissionTime ? new Date(submission.submissionTime).toLocaleString() : 'N/A' %></span>
+              </li>
+            </ul>
+
+            <!-- Teacher Feedback -->
+            <% if (submission.feedback) { %>
+              <div class="p-3  rounded-4 border small">
+                <strong>Teacher Feedback Notes:</strong>
+                <p class="mb-0 mt-1 text-secondary-theme text-italic">"<%= submission.feedback %>"</p>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Bottom resubmit action link -->
+          <div class="mt-4 pt-4 border-top">
+            <% if (submission.status === 'resubmit_requested' && challenge.allowResubmission) { %>
+              <a href="/student/challenge/submit/<%= challenge.challengeId %>" class="btn btn-success w-100 py-2.5 rounded-pill  fw-bold shadow-sm hover-translate">
+                <i class="bi bi-pencil-square"></i> Revise and Resubmit
+              </a>
+            <% } else { %>
+              <a href="/student/challenge/challenge-list" class="btn btn-outline-success w-100 py-2.5 rounded-pill fw-bold">
+                Browse More Challenges
+              </a>
+            <% } %>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

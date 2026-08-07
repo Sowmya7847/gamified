@@ -1,0 +1,310 @@
+<%- include('./partials/header') %>
+<style>
+    /* Add any custom inline styles required for home page specific animations if not in style.css */
+    .hero-gradient { background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+    .feature-card:hover { transform: translateY(-10px); box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important; transition: all 0.3s ease; }
+    .feature-card { transition: all 0.3s ease; }
+    .step-circle { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; background: #e0e7ff; color: #4f46e5; margin: 0 auto 1rem; }
+    .class-card { text-decoration: none; color: inherit; transition: all 0.2s ease; border-top: 4px solid var(--lms-primary, #1d4ed8); }
+    .class-card:hover { transform: scale(1.05); }
+</style>
+
+<!-- Hero Section -->
+<section class="hero-gradient  pt-5 pb-5 position-relative overflow-hidden">
+    <div class="container py-5 mt-4">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <span class="badge  bg-opacity-25 rounded-pill px-3 py-2 mb-3 shadow-sm border border-white border-opacity-25">
+                    <i class="bi bi-star-fill text-warning me-1"></i> India's #1 AI-Powered Learning Platform
+                </span>
+                <h1 class="display-4 fw-bold mb-4 lh-sm">Master NCERT with <br><span class="text-info">AI-Powered</span> Learning</h1>
+                <p class="lead mb-4 -50">Join over 50,000+ students from Class 1 to 12. Personalized tutoring, expert teachers, and AI tools to boost your scores.</p>
+                
+                <div class="d-flex flex-wrap gap-3">
+                    <% if (typeof userDoc !== 'undefined' && userDoc) { %>
+                        <a href="/dashboard" class="btn btn-light btn-lg px-4 fw-semibold shadow text-primary">Go to Dashboard <i class="bi bi-arrow-right ms-2"></i></a>
+                    <% } else { %>
+                        <a href="/register" class="btn btn-light btn-lg px-4 fw-semibold shadow text-primary">Get Started Free</a>
+                        <a href="/courses" class="btn btn-outline-light btn-lg px-4 fw-semibold">Explore Courses</a>
+                    <% } %>
+                </div>
+                
+                <div class="mt-5 d-flex gap-4 -50 small">
+                    <div><i class="bi bi-check-circle-fill text-info me-1"></i> 1,200+ Courses</div>
+                    <div><i class="bi bi-check-circle-fill text-info me-1"></i> 12 Classes</div>
+                    <div><i class="bi bi-check-circle-fill text-info me-1"></i> AI-Powered</div>
+                </div>
+            </div>
+            <div class="col-lg-6 position-relative">
+                <!-- Floating Dashboard Mockup -->
+                <div class="glass-card rounded-4 p-4 shadow-lg position-relative z-1 mx-auto" style="max-width: 450px; transform: rotate(2deg);">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary  rounded-circle p-2"><i class="bi bi-person-fill"></i></div>
+                            <div>
+                                <h6 class="mb-0  fw-bold">Student Dashboard</h6>
+                                <small class="text-secondary-theme">Class 10 - Mathematics</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                    
+                    <h6 class=" mb-3 fw-bold">Recent Progress</h6>
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-secondary-theme">Quadratic Equations</span>
+                            <span class="text-primary fw-bold">75%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary rounded-pill" role="progressbar" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class=" rounded-3 p-3 text-center border">
+                        <h6 class=" mb-2">Need help with this topic?</h6>
+                        <button class="btn btn-sm btn-primary w-100 rounded-pill"><i class="bi bi-robot me-1"></i> Ask AI Tutor</button>
+                    </div>
+                </div>
+                
+                <!-- Decorative Elements -->
+                <div class="position-absolute bg-info rounded-circle opacity-50 blur-custom" style="width: 200px; height: 200px; top: -50px; right: 0; filter: blur(50px);"></div>
+                <div class="position-absolute bg-primary rounded-circle opacity-50 blur-custom" style="width: 250px; height: 250px; bottom: -50px; left: 50px; filter: blur(60px);"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 ">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h6 class="text-primary fw-bold text-uppercase tracking-wide">Why Choose Us</h6>
+            <h2 class="fw-bold">Everything you need to excel</h2>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card rounded-4 p-2">
+                    <div class="card-body text-center">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex p-3 mb-3">
+                            <i class="bi bi-robot fs-3"></i>
+                        </div>
+                        <h5 class="fw-bold">AI-Powered Tutoring</h5>
+                        <p class="text-secondary-theme mb-0">Get instant answers, step-by-step explanations, and 24/7 learning support.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card rounded-4 p-2">
+                    <div class="card-body text-center">
+                        <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex p-3 mb-3">
+                            <i class="bi bi-book fs-3"></i>
+                        </div>
+                        <h5 class="fw-bold">NCERT Aligned Content</h5>
+                        <p class="text-secondary-theme mb-0">100% strictly aligned with the latest CBSE/NCERT curriculum and syllabus.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card rounded-4 p-2">
+                    <div class="card-body text-center">
+                        <div class="bg-purple bg-opacity-10 text-purple rounded-circle d-inline-flex p-3 mb-3" style="color: #6f42c1; background: rgba(111, 66, 193, 0.1);">
+                            <i class="bi bi-camera-video fs-3"></i>
+                        </div>
+                        <h5 class="fw-bold">Live Classes</h5>
+                        <p class="text-secondary-theme mb-0">Interactive live sessions with top educators to clear doubts in real-time.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card rounded-4 p-2">
+                    <div class="card-body text-center">
+                        <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex p-3 mb-3">
+                            <i class="bi bi-clipboard-data fs-3"></i>
+                        </div>
+                        <h5 class="fw-bold">Mock Tests & Exams</h5>
+                        <p class="text-secondary-theme mb-0">Prepare with thousands of practice questions, quizzes, and full-length mock tests.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card rounded-4 p-2">
+                    <div class="card-body text-center">
+                        <div class="bg-info bg-opacity-10 text-info rounded-circle d-inline-flex p-3 mb-3">
+                            <i class="bi bi-graph-up fs-3"></i>
+                        </div>
+                        <h5 class="fw-bold">Progress Analytics</h5>
+                        <p class="text-secondary-theme mb-0">Detailed insights into your strengths and weaknesses to optimize your study plan.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card rounded-4 p-2">
+                    <div class="card-body text-center">
+                        <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex p-3 mb-3">
+                            <i class="bi bi-person-badge fs-3"></i>
+                        </div>
+                        <h5 class="fw-bold">Expert Teachers</h5>
+                        <p class="text-secondary-theme mb-0">Learn from India's best educators who simplify complex concepts effortlessly.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 ">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h6 class="text-primary fw-bold text-uppercase tracking-wide">Simple Process</h6>
+            <h2 class="fw-bold">How it works</h2>
+        </div>
+        
+        <div class="row text-center position-relative z-1">
+            <div class="col-md-4 mb-4 mb-md-0 position-relative">
+                <div class="step-circle shadow-sm">1</div>
+                <h5 class="fw-bold mt-3">Register</h5>
+                <p class="text-secondary-theme mx-auto" style="max-width: 250px;">Create your free account and select your class and subjects.</p>
+            </div>
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="step-circle shadow-sm">2</div>
+                <h5 class="fw-bold mt-3">Browse Courses</h5>
+                <p class="text-secondary-theme mx-auto" style="max-width: 250px;">Access thousands of NCERT chapters, videos, and study materials.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="step-circle shadow-sm">3</div>
+                <h5 class="fw-bold mt-3">Learn with AI</h5>
+                <p class="text-secondary-theme mx-auto" style="max-width: 250px;">Use our AI tutor anytime you get stuck on a problem.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Classes Section -->
+<section class="py-5 ">
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Explore by Class</h2>
+                <p class="text-secondary-theme mb-0 mt-2">Curated NCERT content for every grade</p>
+            </div>
+            <a href="/courses" class="btn btn-outline-primary d-none d-md-inline-block">View All Courses</a>
+        </div>
+        
+        <div class="row g-3">
+            <% for(let i=1; i<=12; i++) { %>
+                <% const colors = ['primary', 'success', 'danger', 'warning', 'info', 'secondary']; %>
+                <% const color = colors[(i-1) % colors.length]; %>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a href="/courses?class=<%= i %>" class="card class-card h-100 shadow-sm border-0 border-top border-<%= color %> border-4  rounded-3">
+                        <div class="card-body text-center p-4">
+                            <h4 class="fw-bold  mb-1">Class <%= i %></h4>
+                            <p class="text-secondary-theme small mb-0">5+ Subjects</p>
+                        </div>
+                    </a>
+                </div>
+            <% } %>
+        </div>
+        <div class="text-center mt-4 d-md-none">
+            <a href="/courses" class="btn btn-outline-primary w-100">View All Courses</a>
+        </div>
+    </div>
+</section>
+
+<!-- AI Tutor CTA Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="rounded-4 overflow-hidden shadow-lg position-relative" style="background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%);">
+            <div class="row align-items-center p-4 p-md-5">
+                <div class="col-lg-7  mb-4 mb-lg-0 z-1">
+                    <h2 class="fw-bold mb-3 d-flex align-items-center">
+                        <i class="bi bi-stars text-warning me-2"></i> Ask our AI Tutor
+                    </h2>
+                    <p class="-50 lead mb-4">Stuck on a tricky math problem or a science concept? Our smart AI assistant is ready to explain NCERT concepts in simple terms.</p>
+                    
+                    <form action="<%= (typeof userDoc !== 'undefined' && userDoc) ? '/student/ai-chat' : '/login' %>" method="GET" class=" p-2 rounded-pill d-flex shadow-sm">
+                        <input type="text" name="q" class="form-control border-0 bg-transparent px-4 shadow-none" placeholder="e.g. Explain Newton's First Law..." required>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Ask AI <i class="bi bi-send ms-1"></i></button>
+                    </form>
+                </div>
+                <div class="col-lg-5 text-center position-relative">
+                    <i class="bi bi-robot text-primary opacity-25 position-absolute" style="font-size: 15rem; top: 50%; left: 50%; transform: translate(-50%, -50%);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5  mb-5">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Loved by Indian Students</h2>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border  rounded-4 p-3">
+                    <div class="card-body">
+                        <div class="text-warning mb-3">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <p class="fst-italic  mb-4">"The AI tutor is incredible! It explains physics concepts better than any guide book. My marks in 11th standard have improved drastically."</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary  rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">AR</div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Aditi Rao</h6>
+                                <small class="text-secondary-theme">Class 11 Science</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border  rounded-4 p-3">
+                    <div class="card-body">
+                        <div class="text-warning mb-3">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <p class="fst-italic  mb-4">"I love how all NCERT chapters are organized. The mock tests helped me conquer my fear of the Class 10 board exams."</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-success  rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">RK</div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Rahul Kumar</h6>
+                                <small class="text-secondary-theme">Class 10</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border  rounded-4 p-3">
+                    <div class="card-body">
+                        <div class="text-warning mb-3">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+                        </div>
+                        <p class="fst-italic  mb-4">"A complete game changer. It's like having a personal tutor available 24/7. Highly recommended for every CBSE student."</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-danger  rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">SN</div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Sneha Nair</h6>
+                                <small class="text-secondary-theme">Class 12 Commerce</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<%- include('./partials/footer') %>

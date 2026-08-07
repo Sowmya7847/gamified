@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5  text-center">
+          <div class="icon-placeholder bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 60px; height: 60px;">
+            <i class="bi bi-file-earmark-spreadsheet fs-2"></i>
+          </div>
+
+          <h1 class="h4 fw-bold text-success-emphasis mb-2">Export Data Center</h1>
+          <p class="text-secondary small mb-4">Select the role and target report parameters to download Microsoft Excel compatible CSV records.</p>
+
+          <div class="d-grid gap-3">
+            <% if (userDoc.role === 'student') { %>
+              <a href="/student/analytics/export" class="btn btn-success  py-2.5 rounded-pill shadow-sm"><i class="bi bi-download"></i> Download My Progress (CSV)</a>
+            <% } else if (userDoc.role === 'teacher') { %>
+              <a href="/teacher/analytics/export" class="btn btn-primary  py-2.5 rounded-pill shadow-sm"><i class="bi bi-download"></i> Download Classroom Roster (CSV)</a>
+            <% } else { %>
+              <p class="text-secondary-theme small">Access user management tables to download specific school directories.</p>
+            <% } %>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

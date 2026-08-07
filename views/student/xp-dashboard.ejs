@@ -1,0 +1,202 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- Load Canvas Confetti Library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Confetti Level Up alert modal -->
+    <% if (showConfetti) { %>
+      <div class="modal fade" id="levelUpModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden text-center  p-4">
+            <div class="modal-body py-5">
+              <div class="mb-3 bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                <i class="bi bi-star-fill fs-1"></i>
+              </div>
+              <h2 class="display-6 fw-bold text-success-emphasis mb-2">LEVEL UP!</h2>
+              <p class="lead text-secondary">You have reached <strong>Level <%= progress.level %></strong></p>
+              <h4 class="h5 text-primary mb-4 fw-bold">Title Unlocked: <%= currentLvl.title %></h4>
+              <p class="small text-secondary-theme"><%= currentLvl.rewardDescription %></p>
+              <button type="button" class="btn btn-success rounded-pill px-5  shadow-sm mt-3" data-bs-dismiss="modal">Awesome!</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        window.addEventListener('DOMContentLoaded', () => {
+          const modal = new bootstrap.Modal(document.getElementById('levelUpModal'));
+          modal.show();
+          
+          // Fire confetti bursts
+          var duration = 3 * 1000;
+          var end = Date.now() + duration;
+
+          (function frame() {
+            confetti({
+              particleCount: 3,
+              angle: 60,
+              spread: 55,
+              origin: { x: 0 }
+            });
+            confetti({
+              particleCount: 3,
+              angle: 120,
+              spread: 55,
+              origin: { x: 1 }
+            });
+
+            if (Date.now() < end) {
+              requestAnimationFrame(frame);
+            }
+          }());
+        });
+      </script>
+    <% } %>
+
+    <!-- Header Actions -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <h1 class="display-6 fw-bold text-success-emphasis mb-1">Eco-Quest Progression</h1>
+        <p class="text-secondary mb-0">Inspect your levels, streaks, unlocked ribbon badges, and activities log.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/leaderboard" class="btn btn-outline-success rounded-pill px-4 fw-medium hover-translate">
+          <i class="bi bi-trophy me-1"></i> Leaderboard
+        </a>
+        <a href="/badges" class="btn btn-success rounded-pill px-4 fw-medium  shadow-sm hover-translate">
+          <i class="bi bi-patch-check me-1"></i> My Badges
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Progression Cards Grid -->
+    <div class="row g-4 mb-5">
+      
+      <!-- Left side: Circular Progress and Level Details -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5  text-center h-100 d-flex flex-column align-items-center justify-content-center">
+          
+          <!-- Circular Progress Ring (CSS Styled) -->
+          <div class="circular-progress-wrapper position-relative mb-4" style="width: 180px; height: 180px;">
+            <svg class="w-100 h-100" viewBox="0 0 100 100">
+              <circle class="text-light" stroke-width="8" stroke="currentColor" fill="transparent" r="42" cx="50" cy="50"/>
+              <circle class="text-success" stroke-width="8" stroke-dasharray="264" stroke-dashoffset="<%= 264 - (264 * xpPercent) / 100 %>" stroke-linecap="round" stroke="currentColor" fill="transparent" r="42" cx="50" cy="50" transform="rotate(-90 50 50)"/>
+            </svg>
+            <div class="position-absolute top-50 start-50 translate-middle">
+              <span class="text-secondary small d-block mb-0">LEVEL</span>
+              <span class="display-5 fw-bold "><%= progress.level %></span>
+            </div>
+          </div>
+
+          <h3 class="h4 fw-bold  mb-1"><%= currentLvl.title %></h3>
+          <span class="badge  text-secondary border px-3 py-1.5 mb-4"><%= currentLvl.rewardDescription %></span>
+
+          <div class="w-100  rounded-4 p-3 border text-start small">
+            <div class="d-flex justify-content-between mb-1.5 text-secondary">
+              <span>XP Progress:</span>
+              <span class="fw-bold "><%= progress.totalXp %> / <%= currentLvl.maxXp %> XP</span>
+            </div>
+            <div class="progress rounded-pill  mb-2" style="height: 10px; border: 1px solid #eee;">
+              <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: <%= xpPercent %>%" aria-valuenow="<%= xpPercent %>" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <span class="text-secondary-theme d-block text-center" style="font-size: 0.75rem;"><i class="bi bi-lightning-fill text-warning"></i> Need <strong><%= xpToNext %> XP</strong> to reach level <%= progress.level + 1 %></span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right side: Stats summary cards -->
+      <div class="col-lg-7">
+        <div class="row g-3 h-100">
+          
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4  h-100 d-flex flex-column justify-content-between">
+              <div>
+                <span class="text-secondary small d-block mb-1">Leaderboard Rank</span>
+                <h3 class="display-5 fw-bold text-success mb-2">#<%= rankPosition %></h3>
+                <p class="text-secondary-theme small mb-0">Your current placement among all students on the Global Leaderboard.</p>
+              </div>
+              <div class="mt-4">
+                <a href="/leaderboard" class="small text-success text-decoration-none fw-semibold">View Rankings <i class="bi bi-arrow-right"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4  h-100 d-flex flex-column justify-content-between">
+              <div>
+                <span class="text-secondary small d-block mb-1">Active Streak</span>
+                <h3 class="display-5 fw-bold text-warning mb-2"><%= progress.currentStreak %> <span class="fs-6 fw-normal text-secondary-theme">days</span></h3>
+                <p class="text-secondary-theme small mb-0">Log in daily to maintain your streak! Highest streak reached: <%= progress.highestStreak %> days.</p>
+              </div>
+              <div class="mt-4 small text-secondary border-top pt-2.5">
+                <i class="bi bi-clock-history me-1 text-success"></i> Keep streak going for Weekly bonuses!
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-4 ">
+              <h3 class="h6 fw-bold text-success-emphasis border-bottom pb-2 mb-3">Recent Ribbons & Badges</h3>
+              <% if (recentBadges.length === 0) { %>
+                <p class="text-secondary-theme small mb-0">No badges unlocked yet. Complete quizzes and challenges to earn your first ribbon!</p>
+              <% } else { %>
+                <div class="d-flex flex-wrap gap-3">
+                  <% recentBadges.forEach(b => { %>
+                    <div class="badge-ribbon-card d-flex align-items-center gap-2 border rounded-4 p-2 " style="width: 180px;">
+                      <div class="bg-<%= b.color %> bg-opacity-10 text-<%= b.color %> rounded-circle p-2.5 d-inline-flex">
+                        <i class="bi <%= b.icon %> fs-5"></i>
+                      </div>
+                      <div class="text-truncate">
+                        <span class="d-block fw-bold small  text-truncate"><%= b.title %></span>
+                        <span class="text-secondary-theme small" style="font-size: 0.65rem;"><%= b.category %></span>
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Timeline Activity Logs -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 ">
+      <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-4">Activity Timeline</h3>
+      <% if (timeline.length === 0) { %>
+        <p class="text-secondary-theme small text-center py-4">No recent activities logged.</p>
+      <% } else { %>
+        <div class="timeline-logs ps-3 border-start">
+          <% timeline.forEach(log => { %>
+            <div class="timeline-item position-relative mb-4 ps-4">
+              <!-- Circle pointer absolute placement -->
+              <span class="position-absolute start-0 top-0 translate-middle-x bg-success rounded-circle mt-1.5" style="width: 10px; height: 10px; border: 2px solid white; box-shadow: 0 0 0 2px var(--bs-success);"></span>
+              
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                  <h4 class="h6 fw-bold  mb-0.5"><%= log.activityType %></h4>
+                  <p class="text-secondary small mb-0"><%= log.description %></p>
+                </div>
+                <div class="text-end small">
+                  <% if (log.pointsAwarded > 0) { %>
+                    <span class="badge bg-success  mb-1">+<%= log.pointsAwarded %> XP</span>
+                  <% } %>
+                  <span class="d-block text-secondary-theme" style="font-size: 0.65rem;"><%= new Date(log.timestamp).toLocaleString() %></span>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

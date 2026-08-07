@@ -1,0 +1,198 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2 d-md-block  sidebar collapse">
+      <%- include('../partials/student-sidebar') %>
+    </div>
+
+    <!-- Main Content -->
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Test History</h1>
+      </div>
+
+      <% 
+        let total = results ? results.length : 0;
+        let sum = results ? results.reduce((a,b) => a + (b.percentage || 0), 0) : 0;
+        let avg = total > 0 ? Math.round(sum / total) : 0;
+        let best = total > 0 ? Math.max(...results.map(r => r.percentage || 0)) : 0;
+        let passed = results ? results.filter(r => (r.percentage || 0) >= 40).length : 0;
+        let passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+      %>
+
+      <!-- Summary Stats -->
+      <div class="row mb-4">
+        <div class="col-6 col-md-3 mb-3">
+          <div class="card  border-0 shadow-sm">
+            <div class="card-body text-center">
+              <h6 class="text-secondary-theme text-uppercase mb-1">Total Tests</h6>
+              <h3 class="mb-0"><%= total %></h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="card  border-0 shadow-sm">
+            <div class="card-body text-center">
+              <h6 class="text-secondary-theme text-uppercase mb-1">Average Score</h6>
+              <h3 class="mb-0"><%= avg %>%</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="card  border-0 shadow-sm">
+            <div class="card-body text-center">
+              <h6 class="text-secondary-theme text-uppercase mb-1">Best Score</h6>
+              <h3 class="mb-0 text-success"><%= best %>%</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="card  border-0 shadow-sm">
+            <div class="card-body text-center">
+              <h6 class="text-secondary-theme text-uppercase mb-1">Pass Rate</h6>
+              <h3 class="mb-0 text-primary"><%= passRate %>%</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <canvas id="historyChart" style="max-height: 250px;"></canvas>
+        </div>
+      </div>
+
+      <!-- Filters & Results Table -->
+      <div class="card shadow-sm">
+        <div class="card-header  p-3">
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              <h5 class="mb-0">All Results</h5>
+            </div>
+            <div class="col-md-6 text-md-end mt-2 mt-md-0">
+              <div class="d-inline-flex align-items-center">
+                <label for="subjectFilter" class="me-2 fw-bold text-secondary-theme">Filter:</label>
+                <select id="subjectFilter" class="form-select form-select-sm w-auto d-inline-block">
+                  <option value="all">All Subjects</option>
+                  <% 
+                    let subjects = new Set();
+                    if(results) results.forEach(r => { if(r.subject) subjects.add(r.subject) });
+                    Array.from(subjects).forEach(sub => {
+                  %>
+                    <option value="<%= sub %>"><%= sub %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="resultsTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Date</th>
+                  <th>Test Name</th>
+                  <th>Subject</th>
+                  <th>Score</th>
+                  <th>Grade</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (results && results.length > 0) { %>
+                  <% results.forEach(result => { %>
+                    <% 
+                      let score = result.percentage || 0;
+                      let grade = 'F';
+                      let badgeColor = 'bg-danger';
+                      if (score >= 90) { grade = 'A'; badgeColor = 'bg-success'; }
+                      else if (score >= 80) { grade = 'B'; badgeColor = 'bg-primary'; }
+                      else if (score >= 70) { grade = 'C'; badgeColor = 'bg-warning '; }
+                      else if (score >= 60) { grade = 'D'; badgeColor = 'bg-info '; }
+                      
+                      let dateStr = result.submittedAt ? new Date(result.submittedAt._seconds * 1000).toLocaleDateString() : 'N/A';
+                      let subj = result.subject || 'General';
+                    %>
+                    <tr class="result-row" data-subject="<%= subj %>">
+                      <td class="text-secondary-theme"><%= dateStr %></td>
+                      <td class="fw-bold"><%= result.testName || 'Unknown' %></td>
+                      <td><%= subj %></td>
+                      <td><strong><%= score %>%</strong></td>
+                      <td><span class="badge <%= badgeColor %>"><%= grade %></span></td>
+                      <td>
+                        <a href="/tests/results/<%= result.id %>" class="btn btn-sm btn-outline-secondary">Review</a>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="6" class="text-center py-4">You haven't taken any tests yet.</td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Filtering
+  document.getElementById('subjectFilter').addEventListener('change', function(e) {
+    const val = e.target.value;
+    const rows = document.querySelectorAll('.result-row');
+    rows.forEach(row => {
+      if (val === 'all' || row.dataset.subject === val) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+
+  // Chart setup
+  const chartLabels = [];
+  const chartData = [];
+  <% if (results && results.length > 0) { %>
+    // Take up to last 20 tests for the chart, chronological order
+    <% results.slice(0, 20).reverse().forEach(r => { %>
+      chartLabels.push('<%- r.testName || "Test" %>');
+      chartData.push(<%- r.percentage || 0 %>);
+    <% }) %>
+  <% } %>
+
+  const ctx = document.getElementById('historyChart');
+  if (ctx && chartLabels.length > 0) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          label: 'Score (%)',
+          data: chartData,
+          backgroundColor: 'rgba(13, 110, 253, 0.6)',
+          borderColor: 'rgba(13, 110, 253, 1)',
+          borderWidth: 1,
+          borderRadius: 4
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, max: 100 }
+        }
+      }
+    });
+  }
+</script>
+
+<%- include('../partials/footer') %>

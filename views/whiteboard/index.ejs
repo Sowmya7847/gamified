@@ -1,0 +1,116 @@
+<%- include('../partials/header') %>
+<div class="d-flex w-100" style="min-height: 100vh;">
+  <%- include('../partials/teacher-sidebar') %>
+  
+  <main class="flex-grow-1  py-4 px-4 overflow-auto">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="h3 fw-bold mb-1">My Whiteboards</h2>
+        <p class="text-secondary-theme mb-0">Create, manage, and share your digital whiteboards.</p>
+      </div>
+      <div>
+        <form action="/teacher/whiteboard/create" method="POST" class="d-inline">
+          <button type="submit" class="btn btn-primary shadow-sm rounded-pill px-4 fw-semibold">
+            <i class="bi bi-plus-lg me-2"></i> Create Whiteboard
+          </button>
+        </form>
+      </div>
+    </div>
+<% const safeBoards = (typeof boards !== "undefined" && boards) ? boards : []; %>
+    <div class="row g-4">
+      <% if (typeof boards !== "undefined" && boards && boards.length > 0) { %>
+        <% safeBoards.forEach(board => { %>
+          <div class="col-md-6 col-lg-4" id="board-card-<%= board.id %>">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+              <div class="bg-primary-subtle p-4 text-center">
+                <i class="bi bi-easel2 text-primary opacity-50" style="font-size: 4rem;"></i>
+              </div>
+              <div class="card-body p-4">
+                <h5 class="fw-bold mb-1"><%= board.title %></h5>
+                <p class="text-secondary-theme small mb-3">
+                  <i class="bi bi-clock me-1"></i> Updated <%= new Date(board.updatedAt._seconds * 1000 || board.updatedAt).toLocaleDateString() %>
+                </p>
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                  <a href="/teacher/whiteboard/<%= board.id %>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-medium">Open Board</a>
+                  
+                  <div class="dropdown">
+                    <button class="btn btn-sm btn-light rounded-circle" type="button" data-bs-toggle="dropdown">
+                      <i class="bi bi-three-dots-vertical"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                      <li><a class="dropdown-item cursor-pointer" onclick="renameBoard('<%= board.id %>', '<%= board.title %>')"><i class="bi bi-pencil me-2"></i> Rename</a></li>
+                      <li><hr class="dropdown-divider"></li>
+                      <li><a class="dropdown-item text-danger cursor-pointer" onclick="deleteBoard('<%= board.id %>')"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="col-12">
+          <div class=" p-5 rounded-4 shadow-sm text-center border ">
+            <div class="bg-primary-subtle d-inline-flex rounded-circle p-4 mb-3">
+              <i class="bi bi-easel text-primary fs-1"></i>
+            </div>
+            <h4 class="fw-bold mb-2">No Whiteboards Yet</h4>
+            <p class="text-secondary-theme mb-4">Create your first board and start teaching visually.</p>
+            <form action="/teacher/whiteboard/create" method="POST">
+              <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+                <i class="bi bi-plus-lg me-2"></i> Create Whiteboard
+              </button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<script>
+async function renameBoard(boardId, currentTitle) {
+  const newTitle = prompt('Enter new whiteboard name:', currentTitle);
+  if (!newTitle || newTitle === currentTitle) return;
+  
+  try {
+    const res = await fetch(`/teacher/whiteboard/${boardId}/rename`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: newTitle })
+    });
+    const data = await res.json();
+    if (data.success) {
+      window.location.reload();
+    } else {
+      alert(data.error || 'Failed to rename board.');
+    }
+  } catch (error) {
+    alert('Error renaming board.');
+  }
+}
+
+async function deleteBoard(boardId) {
+  if (!confirm('Are you sure you want to delete this whiteboard? This action cannot be undone.')) return;
+  
+  try {
+    const res = await fetch(`/teacher/whiteboard/${boardId}/delete`, {
+      method: 'POST'
+    });
+    const data = await res.json();
+    if (data.success) {
+      const card = document.getElementById(`board-card-${boardId}`);
+      if (card) card.remove();
+    } else {
+      alert(data.error || 'Failed to delete board.');
+    }
+  } catch (error) {
+    alert('Error deleting board.');
+  }
+}
+</script>
+
+<style>
+.cursor-pointer { cursor: pointer; }
+</style>
+<%- include('../partials/footer') %>

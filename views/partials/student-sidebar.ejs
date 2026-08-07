@@ -1,0 +1,86 @@
+<nav class="sidebar py-4 d-flex flex-column h-100 shadow-sm">
+  <!-- Profile Card -->
+  <div class="px-4 mb-4 text-center">
+    <div class="position-relative d-inline-block mb-3">
+      <%- include('./components/avatar', { user: userDoc, size: 'lg', classes: 'border border-3 border-white shadow-sm mb-3' }) %>
+      <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-white rounded-circle"></span>
+    </div>
+    <h6 class="fw-bold mb-1 fs-5"><%= userDoc.fullName %></h6>
+    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1"><%= userDoc.classGrade || 'Student' %></span>
+  </div>
+
+  <div class="flex-grow-1 px-3 overflow-y-auto" style="scrollbar-width: thin;">
+    <div class="nav flex-column nav-pills gap-1">
+      <!-- LEARNING -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-2 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Learning</div>
+      <a href="/dashboard" class="nav-link <%= typeof path !== 'undefined' && path === '/dashboard' ? 'active' : '' %>">
+        <i class="bi bi-grid-1x2"></i> Dashboard
+      </a>
+      <a href="/courses/my-courses" class="nav-link <%= typeof path !== 'undefined' && path === '/courses/my-courses' ? 'active' : '' %>">
+        <i class="bi bi-journal-bookmark"></i> My Courses
+      </a>
+      <a href="/courses/continue" class="nav-link <%= typeof path !== 'undefined' && path === '/courses/continue' ? 'active' : '' %>">
+        <i class="bi bi-play-circle"></i> Continue Learning
+      </a>
+      <a href="/live-classes" class="nav-link <%= typeof path !== 'undefined' && path === '/live-classes' ? 'active' : '' %>">
+        <i class="bi bi-broadcast"></i> Live Classes
+      </a>
+      <a href="/whiteboard" class="nav-link <%= typeof path !== 'undefined' && path === '/whiteboard' ? 'active' : '' %>">
+        <i class="bi bi-easel2"></i> Whiteboard
+      </a>
+
+      <!-- ACADEMICS -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Academics</div>
+      <a href="/tests" class="nav-link <%= typeof path !== 'undefined' && path === '/tests' ? 'active' : '' %>">
+        <i class="bi bi-card-checklist"></i> Tests & Exams
+      </a>
+      <a href="/student/live-quiz" class="nav-link text-warning-emphasis <%= typeof path !== 'undefined' && path === '/student/live-quiz' ? 'active bg-warning-subtle' : '' %>">
+        <i class="bi bi-controller"></i> Live EcoQuiz 🎮
+      </a>
+      <a href="/homework" class="nav-link <%= typeof path !== 'undefined' && path === '/homework' ? 'active' : '' %>">
+        <i class="bi bi-pencil-square"></i> Homework
+      </a>
+      <a href="/planner" class="nav-link <%= typeof path !== 'undefined' && path === '/planner' ? 'active' : '' %>">
+        <i class="bi bi-calendar3"></i> Study Planner
+      </a>
+      <a href="/progress" class="nav-link <%= typeof path !== 'undefined' && path === '/progress' ? 'active' : '' %>">
+        <i class="bi bi-graph-up-arrow"></i> Progress
+      </a>
+
+      <!-- COMMUNITY -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Community</div>
+      <a href="/community/discussion" class="nav-link <%= typeof path !== 'undefined' && path === '/community/discussion' ? 'active' : '' %>">
+        <i class="bi bi-chat-square-text"></i> Discussion Board
+      </a>
+      <a href="/community/leaderboard" class="nav-link <%= typeof path !== 'undefined' && path === '/community/leaderboard' ? 'active' : '' %>">
+        <i class="bi bi-trophy"></i> Leaderboard
+      </a>
+      <a href="/achievements" class="nav-link <%= typeof path !== 'undefined' && path === '/achievements' ? 'active' : '' %>">
+        <i class="bi bi-stars"></i> Achievements
+      </a>
+
+      <!-- AI TOOLS -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3 d-flex align-items-center" style="font-size: 0.75rem; letter-spacing: 1px;">
+        AI Tools <span class="badge bg-warning  ms-2 rounded-pill px-2" style="font-size: 0.6rem;">PRO</span>
+      </div>
+      <a href="/ai-tutor" class="nav-link text-primary <%= typeof path !== 'undefined' && path === '/ai-tutor' ? 'active' : '' %>">
+        <i class="bi bi-robot"></i> AI Tutor
+      </a>
+      <a href="/ai-study-plan" class="nav-link text-primary <%= typeof path !== 'undefined' && path === '/ai-study-plan' ? 'active' : '' %>">
+        <i class="bi bi-magic"></i> AI Study Plan
+      </a>
+
+      <!-- OTHER -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Other</div>
+      <a href="/notifications" class="nav-link <%= typeof path !== 'undefined' && path === '/notifications' ? 'active' : '' %>">
+        <i class="bi bi-bell"></i> Notifications
+      </a>
+      <a href="/profile" class="nav-link <%= typeof path !== 'undefined' && path === '/profile' ? 'active' : '' %>">
+        <i class="bi bi-person-gear"></i> Profile
+      </a>
+      <a href="/settings" class="nav-link <%= typeof path !== 'undefined' && path === '/settings' ? 'active' : '' %>">
+        <i class="bi bi-gear"></i> Settings
+      </a>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,72 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row g-4">
+      <!-- Student Sidebar -->
+      <%- include('./partials/student-sidebar') %>
+
+      <!-- Workspace Panel -->
+      <div class="col-lg-9">
+        
+        <!-- Navigation Back -->
+        <div class="mb-4">
+          <a href="/tracker" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-arrow-left"></i> Tracker Dashboard</a>
+        </div>
+
+        <!-- Report Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 ">
+          <h2 class="h5 fw-bold text-success-emphasis mb-1"><i class="bi bi-file-earmark-bar-graph text-success"></i> Monthly Sustainability Report</h2>
+          <p class="text-secondary small border-bottom pb-2 mb-4">Aggregated offsets totals for current calendar period.</p>
+
+          <div class="row g-4 mb-4">
+            <div class="col-6 col-md-3">
+              <span class="text-secondary-theme d-block small">Period</span>
+              <strong class=""><%= report.year %> - Month <%= report.month %></strong>
+            </div>
+            <div class="col-6 col-md-3">
+              <span class="text-secondary-theme d-block small">Entries Logged</span>
+              <strong class=""><%= report.logsCount %> logs</strong>
+            </div>
+            <div class="col-6 col-md-3">
+              <span class="text-secondary-theme d-block small">Average Eco Score</span>
+              <strong class=""><%= report.averageEcoScore %>/100</strong>
+            </div>
+            <div class="col-6 col-md-3">
+              <span class="text-secondary-theme d-block small">Carbon Offset</span>
+              <strong class="text-success"><%= report.carbonSavedKg %> kg CO2</strong>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <h3 class="h6 fw-bold  mb-3">Resource Savings Breakdown</h3>
+          <div class="row g-3 small text-secondary">
+            <div class="col-6">
+              <span>Electricity Saved:</span>
+              <strong class=""><%= report.electricitySavedKwh %> kWh</strong>
+            </div>
+            <div class="col-6">
+              <span>Water Conservation:</span>
+              <strong class=""><%= report.waterSavedLitres %> Litres</strong>
+            </div>
+            <div class="col-6">
+              <span>Trees Planted:</span>
+              <strong class=""><%= report.treesPlanted %> trees</strong>
+            </div>
+            <div class="col-6">
+              <span>Recycling Logged:</span>
+              <strong class=""><%= report.plasticRecycledItems %> items</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

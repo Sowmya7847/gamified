@@ -1,0 +1,145 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Feedback messages -->
+    <% if (typeof success !== 'undefined' && success && success !== 'null') { %>
+      <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error && error !== 'null') { %>
+      <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+
+    <!-- Header Actions -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+      <div>
+        <h1 class="display-6 fw-bold text-success-emphasis mb-1">Manage Eco-Challenges</h1>
+        <p class="text-secondary mb-0">Create, configure, publish, and archive environmental action tasks.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/teacher/challenge/review-submissions" class="btn btn-outline-success rounded-pill px-4 fw-medium hover-translate">
+          <i class="bi bi-file-earmark-check me-1"></i> Review Submissions
+        </a>
+        <a href="/teacher/challenge/create-challenge" class="btn btn-success rounded-pill px-4 fw-medium  shadow-sm hover-translate">
+          <i class="bi bi-plus-circle me-1"></i> Create Challenge
+        </a>
+      </div>
+    </div>
+
+    <!-- Challenges Table Card -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden ">
+      <div class="card-body p-0">
+        <% if (challenges.length === 0) { %>
+          <div class="text-center py-5">
+            <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px;">
+              <i class="bi bi-globe-americas fs-2"></i>
+            </div>
+            <h3 class="h5 fw-bold mb-2">No Challenges Found</h3>
+            <p class="text-secondary-theme small max-w-sm mx-auto mb-4">Click "Create Challenge" to configure your first sustainability task.</p>
+            <a href="/teacher/challenge/create-challenge" class="btn btn-success rounded-pill px-4 btn-sm ">Create Challenge</a>
+          </div>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class=" border-bottom text-secondary-theme uppercase small font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Title & Category</th>
+                  <th class="py-3">Points</th>
+                  <th class="py-3">Deadline</th>
+                  <th class="py-3">Type</th>
+                  <th class="py-3">Status</th>
+                  <th class="px-4 py-3 text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="border-top-0">
+                <% challenges.forEach(c => { %>
+                  <tr>
+                    <td class="px-4 py-3">
+                      <div class="d-flex align-items-center gap-3">
+                        <div class="bg-success bg-opacity-10 text-success rounded-3 p-2.5">
+                          <i class="bi bi-tree fs-5"></i>
+                        </div>
+                        <div>
+                          <span class="d-block fw-bold  fs-6"><%= c.title %></span>
+                          <span class="badge  text-secondary border mt-1"><%= c.category %></span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 fw-bold text-success">
+                      <%= c.points %> pts
+                    </td>
+                    <td class="py-3 text-secondary-theme small">
+                      <%= c.deadline ? new Date(c.deadline).toLocaleDateString() : 'No Deadline' %>
+                    </td>
+                    <td class="py-3 text-capitalize text-secondary small">
+                      <%= c.type %>
+                    </td>
+                    <td class="py-3">
+                      <% if (c.status === 'published') { %>
+                        <span class="badge bg-success  px-2.5 py-1.5 rounded-pill fw-semibold">Published</span>
+                      <% } else if (c.status === 'archived') { %>
+                        <span class="badge bg-danger  px-2.5 py-1.5 rounded-pill fw-semibold">Archived</span>
+                      <% } else { %>
+                        <span class="badge bg-secondary  px-2.5 py-1.5 rounded-pill fw-semibold">Draft</span>
+                      <% } %>
+                    </td>
+                    <td class="px-4 py-3 text-end">
+                      <div class="d-flex align-items-center justify-content-end gap-1.5">
+                        <a href="/teacher/challenge/edit-challenge/<%= c.challengeId %>" class="btn btn-light btn-sm rounded-circle" title="Edit settings">
+                          <i class="bi bi-pencil-fill"></i>
+                        </a>
+
+                        <!-- Toggle Publish Form -->
+                        <% if (c.status !== 'archived') { %>
+                          <form action="/teacher/challenge/publish-challenge/<%= c.challengeId %>" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-light btn-sm rounded-circle" title="<%= c.status === 'published' ? 'Unpublish' : 'Publish' %>">
+                              <i class="bi <%= c.status === 'published' ? 'bi-eye-slash-fill text-warning' : 'bi-eye-fill text-success' %>"></i>
+                            </button>
+                          </form>
+                        <% } %>
+
+                        <!-- Duplicate Form -->
+                        <form action="/teacher/challenge/duplicate-challenge/<%= c.challengeId %>" method="POST" class="d-inline" onsubmit="return confirm('Duplicate this challenge?');">
+                          <button type="submit" class="btn btn-light btn-sm rounded-circle" title="Duplicate">
+                            <i class="bi bi-copy"></i>
+                          </button>
+                        </form>
+
+                        <!-- Archive Form -->
+                        <% if (c.status !== 'archived') { %>
+                          <form action="/teacher/challenge/archive-challenge/<%= c.challengeId %>" method="POST" class="d-inline" onsubmit="return confirm('Archive this challenge? Students can no longer submit.');">
+                            <button type="submit" class="btn btn-light btn-sm rounded-circle" title="Archive">
+                              <i class="bi bi-archive-fill text-danger"></i>
+                            </button>
+                          </form>
+                        <% } %>
+
+                        <!-- Delete Form -->
+                        <form action="/teacher/challenge/delete-challenge/<%= c.challengeId %>" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this challenge permanently?');">
+                          <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Delete">
+                            <i class="bi bi-trash-fill"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

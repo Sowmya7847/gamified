@@ -1,0 +1,107 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <!-- Toast Alerts -->
+    <% if (typeof success !== "undefined" && success) { %>
+      <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+
+    <div class="row g-4">
+      <!-- Student Sidebar -->
+      <%- include('./partials/student-sidebar') %>
+
+      <!-- Workspace Panel -->
+      <div class="col-lg-9">
+        
+        <!-- Header Actions -->
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+          <div>
+            <h1 class="h3 fw-bold text-success-emphasis mb-1"><i class="bi bi-shield-check text-success"></i> Carbon Footprint Tracker</h1>
+            <p class="text-secondary small mb-0">Measure your resource offsets, transportation choices, and plantation logs.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="/tracker/log" class="btn btn-success  rounded-pill px-4 shadow-sm fw-bold"><i class="bi bi-plus-lg"></i> Log Activity</a>
+            <a href="/tracker/institution" class="btn btn-outline-success btn-sm rounded-pill"><i class="bi bi-trophy"></i> Campus Rankings</a>
+          </div>
+        </div>
+
+        <!-- Metric summaries -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center ">
+              <i class="bi bi-cloud-arrow-down fs-2 text-success mb-2"></i>
+              <span class="text-secondary-theme d-block small mb-1">Total Carbon Saved</span>
+              <h2 class="h4 fw-bold  mb-0"><%= totalCarbonSaved %> kg</h2>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center ">
+              <i class="bi bi-tree fs-2 text-success mb-2"></i>
+              <span class="text-secondary-theme d-block small mb-1">Trees Planted</span>
+              <h2 class="h4 fw-bold  mb-0"><%= totalTreesPlanted %></h2>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center ">
+              <i class="bi bi-trash3 fs-2 text-success mb-2"></i>
+              <span class="text-secondary-theme d-block small mb-1">Plastic Recycled</span>
+              <h2 class="h4 fw-bold  mb-0"><%= totalPlasticRecycled %> items</h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Logs -->
+        <div class="card border-0 shadow-sm rounded-4 p-4  mb-4">
+          <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+            <h2 class="h6 fw-bold  mb-0">Recent Eco Activities</h2>
+            <div class="d-flex gap-2">
+              <a href="/tracker/goals" class="text-success text-xs fw-semibold text-decoration-none">Goals</a> | 
+              <a href="/tracker/reports" class="text-success text-xs fw-semibold text-decoration-none">Reports</a>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Date</th>
+                  <th>Carbon Offset</th>
+                  <th>Eco Score</th>
+                  <th>Trees</th>
+                  <th>Recycling</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (logs.length === 0) { %>
+                  <tr>
+                    <td colspan="5" class="text-center text-secondary-theme py-4">No sustainability entries logged. Click Log Activity to begin!</td>
+                  </tr>
+                <% } else { %>
+                  <% logs.forEach(l => { %>
+                    <tr>
+                      <td><%= new Date(l.createdAt).toLocaleDateString() %></td>
+                      <td><span class="text-success fw-semibold">-<%= l.carbonSavedKg %> kg CO2</span></td>
+                      <td><span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5"><%= l.ecoScore %>/100</span></td>
+                      <td><%= l.treesPlanted %></td>
+                      <td><%= l.plasticRecycledItems %> items</td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

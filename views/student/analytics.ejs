@@ -1,0 +1,193 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2 d-md-block  sidebar collapse">
+      <%- include('../partials/student-sidebar') %>
+    </div>
+
+    <!-- Main Content -->
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Detailed Analytics</h1>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card text-center shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title text-secondary-theme">Total Tests</h5>
+              <h2 class="card-text fw-bold"><%= analyticsData.totalTests %></h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title text-secondary-theme">Average Score</h5>
+              <h2 class="card-text fw-bold"><%= analyticsData.avgScore %>%</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title text-secondary-theme">Best Score</h5>
+              <h2 class="card-text fw-bold text-success"><%= analyticsData.bestScore %>%</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title text-secondary-theme">Pass Rate</h5>
+              <h2 class="card-text fw-bold text-primary"><%= analyticsData.passRate %>%</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="row mb-5">
+        <div class="col-md-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-header ">
+              <h5 class="mb-0">Average Score by Subject</h5>
+            </div>
+            <div class="card-body">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-header ">
+              <h5 class="mb-0">Performance Trend</h5>
+            </div>
+            <div class="card-body">
+              <canvas id="lineChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Results Table -->
+      <div class="card shadow-sm">
+        <div class="card-header  d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Recent Results</h5>
+          <a href="/student/test-history" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Test Name</th>
+                  <th>Subject</th>
+                  <th>Date</th>
+                  <th>Score</th>
+                  <th>Grade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (results && results.length > 0) { %>
+                  <% results.slice(0, 10).forEach(result => { %>
+                    <% 
+                      let score = result.percentage || 0;
+                      let grade = 'F';
+                      let badgeColor = 'bg-danger'; // red
+                      
+                      if (score >= 90) { grade = 'A'; badgeColor = 'bg-success'; }
+                      else if (score >= 80) { grade = 'B'; badgeColor = 'bg-primary'; }
+                      else if (score >= 70) { grade = 'C'; badgeColor = 'bg-warning '; }
+                      else if (score >= 60) { grade = 'D'; badgeColor = 'bg-info '; } // using info/orange equivalent
+                    %>
+                    <tr>
+                      <td><%= result.testName || 'Unknown Test' %></td>
+                      <td><%= result.subject || 'General' %></td>
+                      <td><%= result.submittedAt ? new Date(result.submittedAt._seconds * 1000).toLocaleDateString() : 'N/A' %></td>
+                      <td><strong><%= score %>%</strong></td>
+                      <td><span class="badge rounded-pill <%= badgeColor %> px-3 py-2"><%= grade %></span></td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="5" class="text-center py-3">No test results found.</td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const subjects = <%- JSON.stringify(analyticsData.subjects || []) %>;
+  const avgScores = <%- JSON.stringify(analyticsData.avgScores || []) %>;
+  
+  const trendLabels = [];
+  const trendScores = [];
+  <% if (results && results.length > 0) { %>
+    <% results.slice(0, 15).reverse().forEach(r => { %>
+      trendLabels.push('<%- r.testName || "Test" %>');
+      trendScores.push(<%- r.percentage || 0 %>);
+    <% }) %>
+  <% } %>
+
+  // Bar Chart
+  const ctxBar = document.getElementById('barChart');
+  if (ctxBar && subjects.length > 0) {
+    new Chart(ctxBar, {
+      type: 'bar',
+      data: {
+        labels: subjects,
+        datasets: [{
+          label: 'Average Score (%)',
+          data: avgScores,
+          backgroundColor: 'rgba(29, 78, 216, 0.7)',
+          borderColor: 'rgba(29, 78, 216, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true, max: 100 }
+        }
+      }
+    });
+  }
+
+  // Line Chart
+  const ctxLine = document.getElementById('lineChart');
+  if (ctxLine && trendLabels.length > 0) {
+    new Chart(ctxLine, {
+      type: 'line',
+      data: {
+        labels: trendLabels,
+        datasets: [{
+          label: 'Test Score (%)',
+          data: trendScores,
+          borderColor: 'rgba(25, 135, 84, 1)',
+          backgroundColor: 'rgba(25, 135, 84, 0.1)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true, max: 100 }
+        }
+      }
+    });
+  }
+</script>
+
+<%- include('../partials/footer') %>

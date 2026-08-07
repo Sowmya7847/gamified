@@ -1,0 +1,105 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <a href="/homework" class="btn btn-outline-secondary rounded-pill btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back
+          </a>
+          <h2 class="h4 fw-bold  mb-0">Submit Assignment</h2>
+        </div>
+
+        <!-- Assignment Details -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <h5 class="fw-bold  mb-2"><%= assignment.title %></h5>
+          <p class="text-secondary-theme small mb-3"><%= assignment.description || 'Complete as instructed by your teacher.' %></p>
+          <div class="row g-2 small text-secondary">
+            <div class="col-md-4">
+              <i class="bi bi-calendar me-1"></i>
+              <strong>Due:</strong>
+              <%= assignment.dueDate ? new Date(assignment.dueDate._seconds ? assignment.dueDate._seconds * 1000 : assignment.dueDate).toLocaleString() : 'No deadline' %>
+            </div>
+            <div class="col-md-4">
+              <i class="bi bi-star me-1"></i>
+              <strong>Max Marks:</strong> <%= assignment.maxMarks %>
+            </div>
+            <div class="col-md-4">
+              <i class="bi bi-clock me-1"></i>
+              <strong>Late:</strong> <%= assignment.allowLateSubmission ? 'Allowed' : 'Not Allowed' %>
+            </div>
+          </div>
+          <% if (assignment.attachmentUrl) { %>
+            <div class="mt-3">
+              <a href="<%= assignment.attachmentUrl %>" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                <i class="bi bi-download me-1"></i>Download Assignment File
+              </a>
+            </div>
+          <% } %>
+        </div>
+
+        <% if (error) { %>
+          <div class="alert alert-danger rounded-3 mb-4"><i class="bi bi-exclamation-triangle me-2"></i><%= error %></div>
+        <% } %>
+
+        <!-- Already submitted view -->
+        <% if (existing) { %>
+          <div class="card border-0 shadow-sm rounded-4 p-4 ">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <i class="bi bi-check-circle-fill text-success fs-4"></i>
+              <h5 class="fw-bold mb-0 text-success">Submitted Successfully</h5>
+            </div>
+            <p class="text-secondary-theme small mb-2">Submitted on: <%= new Date(existing.submittedAt._seconds ? existing.submittedAt._seconds * 1000 : existing.submittedAt).toLocaleString() %></p>
+            <% if (existing.isLate) { %><span class="badge bg-danger rounded-pill mb-2">Late Submission</span><% } %>
+            <% if (existing.note) { %>
+              <div class=" rounded-3 p-3 mb-3 small"><strong>Your note:</strong> <%= existing.note %></div>
+            <% } %>
+            <% if (existing.fileUrl) { %>
+              <a href="<%= existing.fileUrl %>" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                <i class="bi bi-file-earmark me-1"></i><%= existing.fileName || 'Submitted File' %>
+              </a>
+            <% } %>
+            <% if (existing.status === 'graded') { %>
+              <div class="alert alert-success mt-3 mb-0 rounded-3">
+                <strong>Marks: <%= existing.marks %>/<%= assignment.maxMarks %></strong><br>
+                <% if (existing.feedback) { %><span>Feedback: <%= existing.feedback %></span><% } %>
+              </div>
+            <% } else { %>
+              <div class="alert alert-info mt-3 mb-0 rounded-3 small">
+                <i class="bi bi-hourglass me-1"></i>Awaiting teacher evaluation.
+              </div>
+            <% } %>
+          </div>
+        <% } else { %>
+          <!-- Submission form -->
+          <div class="card border-0 shadow-sm rounded-4 p-4 ">
+            <h5 class="fw-bold mb-4">Your Submission</h5>
+            <form method="POST" action="/homework/<%= assignment.id %>/submit" enctype="multipart/form-data">
+              
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Notes / Comments (Optional)</label>
+                <textarea name="note" class="form-control rounded-3" rows="4" placeholder="Add any notes or comments for your teacher..."></textarea>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-semibold">Upload Assignment File</label>
+                <input type="file" name="file" class="form-control rounded-3" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.png,.zip,.txt">
+                <small class="text-secondary-theme">Accepted: PDF, DOC, PPT, Images, ZIP. Max 50MB.</small>
+              </div>
+
+              <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                <i class="bi bi-upload me-1"></i> Submit Assignment
+              </button>
+            </form>
+          </div>
+        <% } %>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

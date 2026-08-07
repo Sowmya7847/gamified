@@ -1,0 +1,90 @@
+<nav class="sidebar py-4 d-flex flex-column h-100 shadow-sm">
+  <!-- Profile Card -->
+  <div class="px-4 mb-4 text-center">
+    <div class="position-relative d-inline-block mb-3">
+      <%- include('./components/avatar', { user: userDoc, size: 'lg', classes: 'border border-3 border-white shadow-sm mb-3' }) %>
+      <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-white rounded-circle"></span>
+    </div>
+    <h6 class="fw-bold mb-1 fs-5"><%= userDoc.fullName || 'Teacher' %></h6>
+    <div class="d-flex justify-content-center align-items-center flex-column gap-2 mt-2">
+      <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1"><%= (userDoc.subjects && userDoc.subjects.split(',')[0]) || userDoc.subject || 'Teacher' %></span>
+      <% if (userDoc.status === 'active') { %>
+        <span class="badge bg-success-subtle text-success rounded-pill" style="font-size: 0.65rem;"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+      <% } else { %>
+        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill" style="font-size: 0.65rem;"><i class="bi bi-hourglass-split me-1"></i>Pending Approval</span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="flex-grow-1 px-3 overflow-y-auto" style="scrollbar-width: thin;">
+    <div class="nav flex-column nav-pills gap-1">
+      <!-- MY CLASSES -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-2 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">My Classes</div>
+      <a href="/teacher/dashboard" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/dashboard' ? 'active' : '' %>">
+        <i class="bi bi-grid-1x2"></i> Dashboard
+      </a>
+      <a href="/teacher/courses" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/courses' ? 'active' : '' %>">
+        <i class="bi bi-journal-text"></i> My Courses
+      </a>
+      <a href="/teacher/live-classes" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/live-classes' ? 'active' : '' %>">
+        <i class="bi bi-broadcast"></i> Live Classes
+      </a>
+      <a href="/teacher/whiteboard" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/whiteboard' ? 'active' : '' %>">
+        <i class="bi bi-easel2"></i> Whiteboard
+      </a>
+
+      <!-- ACADEMICS -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Academics</div>
+      <a href="/teacher/tests" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/tests' ? 'active' : '' %>">
+        <i class="bi bi-card-checklist"></i> Tests & Exams
+      </a>
+      <a href="/teacher/live-quiz" class="nav-link text-warning-emphasis <%= typeof path !== 'undefined' && path === '/teacher/live-quiz' ? 'active bg-warning-subtle' : '' %>">
+        <i class="bi bi-controller"></i> My Live Quizzes 🎮
+      </a>
+      <a href="/teacher/homework" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/homework' ? 'active' : '' %>">
+        <i class="bi bi-journal-plus"></i> Homework & Assignments
+      </a>
+      <a href="/teacher/question-bank" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/question-bank' ? 'active' : '' %>">
+        <i class="bi bi-server"></i> Question Bank
+      </a>
+
+      <!-- AI TOOLS -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3 d-flex align-items-center" style="font-size: 0.75rem; letter-spacing: 1px;">
+        AI Tools <span class="badge bg-warning  ms-2 rounded-pill px-2" style="font-size: 0.6rem;">PRO</span>
+      </div>
+      <a href="/teacher/ai-lesson-generator" class="nav-link text-primary <%= typeof path !== 'undefined' && path === '/teacher/ai-lesson-generator' ? 'active' : '' %>">
+        <i class="bi bi-magic"></i> Lesson Generator
+      </a>
+      <a href="/teacher/ai-test-generator" class="nav-link text-primary <%= typeof path !== 'undefined' && path === '/teacher/ai-test-generator' ? 'active' : '' %>">
+        <i class="bi bi-ui-checks"></i> AI Test Generator
+      </a>
+      <a href="/teacher/ai-content-generator" class="nav-link text-primary <%= typeof path !== 'undefined' && path === '/teacher/ai-content-generator' ? 'active' : '' %>">
+        <i class="bi bi-file-earmark-text"></i> AI Content Generator
+      </a>
+
+      <!-- STUDENTS -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Students</div>
+      <a href="/teacher/students/progress" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/students/progress' ? 'active' : '' %>">
+        <i class="bi bi-graph-up"></i> Student Progress
+      </a>
+      <a href="/teacher/attendance" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/attendance' ? 'active' : '' %>">
+        <i class="bi bi-calendar-check"></i> Attendance
+      </a>
+      <a href="/teacher/reports" class="nav-link <%= typeof path !== 'undefined' && path === '/teacher/reports' ? 'active' : '' %>">
+        <i class="bi bi-file-earmark-bar-graph"></i> Reports
+      </a>
+
+      <!-- OTHER -->
+      <div class="text-uppercase text-secondary-theme fw-bold mb-2 mt-4 px-3" style="font-size: 0.75rem; letter-spacing: 1px;">Other</div>
+      <a href="/community/discussion" class="nav-link <%= typeof path !== 'undefined' && path === '/community/discussion' ? 'active' : '' %>">
+        <i class="bi bi-chat-square-text"></i> Discussion Board
+      </a>
+      <a href="/notifications" class="nav-link <%= typeof path !== 'undefined' && path === '/notifications' ? 'active' : '' %>">
+        <i class="bi bi-bell"></i> Notifications
+      </a>
+      <a href="/profile" class="nav-link <%= typeof path !== 'undefined' && path === '/profile' ? 'active' : '' %>">
+        <i class="bi bi-person-gear"></i> Profile
+      </a>
+    </div>
+  </div>
+</nav>

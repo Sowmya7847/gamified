@@ -1,0 +1,85 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <!-- Toast Alerts -->
+    <% if (typeof error !== "undefined" && error) { %>
+      <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+
+    <div class="row g-4">
+      <!-- Student Sidebar -->
+      <%- include('./partials/student-sidebar') %>
+
+      <!-- Workspace Panel -->
+      <div class="col-lg-9">
+        
+        <!-- Navigation Back -->
+        <div class="mb-4">
+          <a href="/tracker" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-arrow-left"></i> Back to Tracker</a>
+        </div>
+
+        <!-- Composer Form -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 ">
+          <h2 class="h5 fw-bold text-success-emphasis mb-1"><i class="bi bi-pencil-square text-success"></i> Log Daily Eco Activity</h2>
+          <p class="text-secondary small border-bottom pb-2 mb-4">Record your transportation choices and resource savings. Earn +30 XP rewards!</p>
+
+          <form action="/tracker/log" method="POST">
+            
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label for="transportMethod" class="form-label fw-semibold text-secondary small">Transportation Method</label>
+                <select class="form-select  border-0 py-2.5 small" id="transportMethod" name="transportMethod">
+                  <option value="walking">Walking</option>
+                  <option value="cycling">Cycling</option>
+                  <option value="transit">Public Transit</option>
+                  <option value="car">Driving / Ride-share</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label for="distanceKm" class="form-label fw-semibold text-secondary small">Distance Traveled (km)</label>
+                <input type="number" step="0.1" class="form-control  border-0 py-2.5 small" id="distanceKm" name="distanceKm" value="0" required>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label for="electricitySavedKwh" class="form-label fw-semibold text-secondary small">Electricity Saved (kWh)</label>
+                <input type="number" step="0.1" class="form-control  border-0 py-2.5 small" id="electricitySavedKwh" name="electricitySavedKwh" value="0" required>
+              </div>
+              <div class="col-6">
+                <label for="waterSavedLitres" class="form-label fw-semibold text-secondary small">Water Saved (Litres)</label>
+                <input type="number" step="1" class="form-control  border-0 py-2.5 small" id="waterSavedLitres" name="waterSavedLitres" value="0" required>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-6">
+                <label for="treesPlanted" class="form-label fw-semibold text-secondary small">Trees Planted</label>
+                <input type="number" step="1" class="form-control  border-0 py-2.5 small" id="treesPlanted" name="treesPlanted" value="0" required>
+              </div>
+              <div class="col-6">
+                <label for="plasticRecycledItems" class="form-label fw-semibold text-secondary small">Plastic Items Recycled</label>
+                <input type="number" step="1" class="form-control  border-0 py-2.5 small" id="plasticRecycledItems" name="plasticRecycledItems" value="0" required>
+              </div>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success  py-2.5 rounded-pill shadow-sm fw-bold">Submit Daily Log & Claim XP</button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

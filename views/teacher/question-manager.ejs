@@ -1,0 +1,320 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Feedback messages -->
+    <% if (typeof success !== 'undefined' && success && success !== 'null') { %>
+      <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error && error !== 'null') { %>
+      <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+
+    <!-- Header Actions -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <a href="/teacher/test/test-list" class="text-success text-decoration-none small fw-semibold"><i class="bi bi-arrow-left"></i> Back to Tests</a>
+        <h1 class="h2 fw-bold text-success-emphasis mt-2 mb-0">Questions: <%= test.title %></h1>
+        <p class="text-secondary small mb-0">Manage and map questions for this assessment.</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left side: Assigned questions list -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4  p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+            <h2 class="h5 fw-bold text-success-emphasis mb-0">Assigned Questions (<%= testQuestions.length %>)</h2>
+            <span class="badge  text-success-emphasis border fw-semibold">Total: <%= testQuestions.reduce((sum, q) => sum + Number(q.marks || 10), 0) %> Marks</span>
+          </div>
+
+          <% if (testQuestions.length === 0) { %>
+            <div class="text-center py-5 my-auto">
+              <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <i class="bi bi-patch-question fs-3"></i>
+              </div>
+              <h3 class="h6 fw-bold mb-1">No Questions Assigned</h3>
+              <p class="text-secondary-theme small max-w-xs mx-auto">Use the panel on the right to add questions or import them from your Question Bank.</p>
+            </div>
+          <% } else { %>
+            <div class="accordion accordion-flush" id="assignedQuestionsAccordion">
+              <% testQuestions.forEach((q, idx) => { %>
+                <div class="accordion-item border-bottom py-2">
+                  <h2 class="accordion-header" id="heading<%= q.questionId %>">
+                    <button class="accordion-button collapsed  border-0 fw-semibold  d-flex gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<%= q.questionId %>" aria-expanded="false" aria-controls="collapse<%= q.questionId %>">
+                      <span class="text-secondary-theme me-1">Q<%= idx + 1 %>:</span> <%= q.question %>
+                      <span class="badge bg-success bg-opacity-10 text-success ms-auto me-3 font-semibold"><%= q.marks %> Marks</span>
+                    </button>
+                  </h2>
+                  <div id="collapse<%= q.questionId %>" class="accordion-collapse collapse" aria-labelledby="heading<%= q.questionId %>" data-bs-parent="#assignedQuestionsAccordion">
+                    <div class="accordion-body  rounded-3 p-3 mt-2">
+                      <div class="mb-2">
+                        <strong class="text-secondary small d-block">Question Type:</strong>
+                        <span class="badge  text-secondary border text-capitalize"><%= q.type === 'single' ? 'MCQ (Single Choice)' : (q.type === 'multiple' ? 'Multi-Select' : 'True / False') %></span>
+                      </div>
+                      
+                      <div class="mb-3">
+                        <strong class="text-secondary small d-block">Options:</strong>
+                        <ul class="list-unstyled mb-0 mt-1">
+                          <% q.options.forEach(opt => { %>
+                            <% 
+                              const isCorrect = Array.isArray(q.correctAnswer) ? q.correctAnswer.includes(opt) : String(q.correctAnswer) === String(opt);
+                            %>
+                            <li class="py-1 px-2.5 rounded mb-1  border d-flex justify-content-between align-items-center">
+                              <span class="small"><%= opt %></span>
+                              <% if (isCorrect) { %>
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 small"><i class="bi bi-check-lg"></i> Correct</span>
+                              <% } %>
+                            </li>
+                          <% }) %>
+                        </ul>
+                      </div>
+
+                      <% if (q.explanation) { %>
+                        <div class="mb-3 p-2.5  border rounded-3">
+                          <strong class="text-secondary small d-block">Explanation:</strong>
+                          <span class="small text-secondary-theme"><%= q.explanation %></span>
+                        </div>
+                      <% } %>
+
+                      <!-- Actions to remove -->
+                      <div class="d-flex justify-content-end border-top pt-2 mt-2">
+                        <form action="/teacher/test/questions/<%= test.testId %>/remove/<%= q.questionId %>" method="POST" onsubmit="return confirm('Remove this question from the test? (It will still remain in your reusable Question Bank)');">
+                          <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                            <i class="bi bi-trash-fill"></i> Remove from Quiz
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Right side: Actions panel (Tabs for Add New / Reuse Bank) -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4  p-4 h-100">
+          <ul class="nav nav-pills nav-fill mb-4 p-1  rounded-pill border" id="actionTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active rounded-pill fw-medium py-2" id="addNew-tab" data-bs-toggle="tab" data-bs-target="#addNew" type="button" role="tab" aria-controls="addNew" aria-selected="true">Add New</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link rounded-pill fw-medium py-2" id="reuse-tab" data-bs-toggle="tab" data-bs-target="#reuse" type="button" role="tab" aria-controls="reuse" aria-selected="false">Import Bank</button>
+            </li>
+          </ul>
+
+          <div class="tab-content" id="actionTabContent">
+            <!-- TAB 1: ADD NEW QUESTION -->
+            <div class="tab-pane fade show active" id="addNew" role="tabpanel" aria-labelledby="addNew-tab">
+              <form action="/teacher/test/questions/<%= test.testId %>/add-new" method="POST" id="newQuestionForm" onsubmit="return validateQuestionInputs(event);">
+                <div class="mb-3">
+                  <label for="type" class="form-label fw-semibold text-secondary">Question Type</label>
+                  <select class="form-select  border-0 py-2.5 focus-ring-none" id="type" name="type" onchange="adjustQuestionTypeLayout(this.value);" required>
+                    <option value="single">Multiple Choice (Single Correct)</option>
+                    <option value="multiple">Multiple Select (Multi Correct)</option>
+                    <option value="boolean">True / False</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label for="question" class="form-label fw-semibold text-secondary">Question Text</label>
+                  <textarea class="form-control  border-0 focus-ring-none" id="question" name="question" rows="2" placeholder="e.g. Which process removes carbon dioxide from the atmosphere?" required></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label for="marks" class="form-label fw-semibold text-secondary">Marks / Points</label>
+                  <input type="number" class="form-control  border-0 py-2.5 focus-ring-none" id="marks" name="marks" value="10" min="1" required>
+                </div>
+
+                <!-- MCQ Options Section -->
+                <div id="mcqOptionsWrapper">
+                  <label class="form-label fw-semibold text-secondary d-block">Options & Answers</label>
+                  
+                  <% ['A', 'B', 'C', 'D'].forEach((letter, i) => { %>
+                    <div class="mb-2.5">
+                      <div class="input-group">
+                        <div class="input-group-text  border-0">
+                          <input class="form-check-input text-success mt-0" type="radio" name="correctAnswer" value="" id="correctRadio<%= i %>" title="Mark as correct">
+                          <input class="form-check-input text-success mt-0 d-none" type="checkbox" name="correctAnswer[]" value="" id="correctCheck<%= i %>" title="Mark as correct">
+                        </div>
+                        <input type="text" class="form-control  border-0 focus-ring-none option-input-val" name="options[]" placeholder="Option <%= letter %>" oninput="syncCorrectAnswerValue(this, <%= i %>);">
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+
+                <!-- True/False Section (Hidden by default) -->
+                <div id="booleanOptionsWrapper" class="d-none mb-3">
+                  <label class="form-label fw-semibold text-secondary">Select Correct Answer</label>
+                  <div class="d-flex gap-3">
+                    <div class="form-check">
+                      <input class="form-check-input text-success" type="radio" name="correctAnswerBool" value="True" id="boolTrue" checked>
+                      <label class="form-check-label fw-medium" for="boolTrue">True</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input text-success" type="radio" name="correctAnswerBool" value="False" id="boolFalse">
+                      <label class="form-check-label fw-medium" for="boolFalse">False</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3 mt-3">
+                  <label for="explanation" class="form-label fw-semibold text-secondary">Explanation (Optional)</label>
+                  <textarea class="form-control  border-0 focus-ring-none" id="explanation" name="explanation" rows="2" placeholder="e.g. Photosynthesis converts carbon dioxide and water into oxygen and glucose..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 py-2.5  rounded-pill fw-semibold shadow-sm mt-2">
+                  <i class="bi bi-plus-circle me-1"></i> Add to Quiz
+                </button>
+              </form>
+            </div>
+
+            <!-- TAB 2: IMPORT FROM BANK -->
+            <div class="tab-pane fade" id="reuse" role="tabpanel" aria-labelledby="reuse-tab">
+              <form action="/teacher/test/questions/<%= test.testId %>/add-from-bank" method="POST">
+                <p class="text-secondary small mb-3">Select questions from your reusable Question Bank to append to this quiz.</p>
+
+                <% 
+                  const assignedIds = testQuestions.map(q => q.questionId);
+                  const availableBank = bankQuestions.filter(bq => !assignedIds.includes(bq.questionId));
+                %>
+
+                <% if (availableBank.length === 0) { %>
+                  <div class="text-center py-4  rounded-4">
+                    <i class="bi bi-folder-x fs-3 text-secondary-theme"></i>
+                    <p class="text-secondary-theme small mt-2 mb-0">No reusable questions left in your bank for this category and difficulty.</p>
+                    <p class="text-secondary-theme small mt-1 opacity-75">Questions you just created for this test are already assigned. To reuse questions, they must be created in other tests with the exact same category and difficulty.</p>
+                  </div>
+                <% } else { %>
+                  <div class="bank-list overflow-y-scroll mb-3" style="max-height: 350px;">
+                    <% availableBank.forEach(bq => { %>
+                      <div class="form-check border rounded-3 p-3 mb-2  bg-opacity-25 hover-shadow-sm transition-all">
+                        <input class="form-check-input text-success ms-0" type="checkbox" name="questionIds[]" value="<%= bq.questionId %>" id="bankQ<%= bq.questionId %>">
+                        <label class="form-check-label fw-semibold  ms-2.5 d-block" for="bankQ<%= bq.questionId %>">
+                          <span class="d-block small"><%= bq.question %></span>
+                          <span class="badge  text-secondary border mt-1 font-normal" style="font-size: 0.65rem;"><%= bq.difficulty %></span>
+                          <span class="badge  text-secondary border mt-1 font-normal" style="font-size: 0.65rem;"><%= bq.type === 'single' ? 'MCQ' : (bq.type === 'multiple' ? 'Multi-Select' : 'T/F') %></span>
+                        </label>
+                      </div>
+                    <% }) %>
+                  </div>
+
+                  <button type="submit" class="btn btn-success w-100 py-2.5  rounded-pill fw-semibold shadow-sm">
+                    <i class="bi bi-box-arrow-in-down me-1"></i> Import Selected
+                  </button>
+                <% } %>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  function adjustQuestionTypeLayout(type) {
+    const mcqWrapper = document.getElementById('mcqOptionsWrapper');
+    const boolWrapper = document.getElementById('booleanOptionsWrapper');
+    
+    const radios = document.querySelectorAll('input[name="correctAnswer"]');
+    const checks = document.querySelectorAll('input[name="correctAnswer[]"]');
+    const optionInputs = document.querySelectorAll('.option-input-val');
+
+    if (type === 'boolean') {
+      mcqWrapper.classList.add('d-none');
+      boolWrapper.classList.remove('d-none');
+      optionInputs.forEach(i => i.required = false);
+    } else {
+      mcqWrapper.classList.remove('d-none');
+      boolWrapper.classList.add('d-none');
+      optionInputs.forEach(i => i.required = true);
+
+      if (type === 'multiple') {
+        radios.forEach(r => r.classList.add('d-none'));
+        checks.forEach(c => c.classList.remove('d-none'));
+      } else {
+        radios.forEach(r => r.classList.remove('d-none'));
+        checks.forEach(c => c.classList.add('d-none'));
+      }
+    }
+  }
+
+  // Ensure checking the radio/check gives the typed option value
+  function syncCorrectAnswerValue(input, index) {
+    const val = input.value.trim();
+    document.getElementById('correctRadio' + index).value = val;
+    document.getElementById('correctCheck' + index).value = val;
+  }
+
+  function validateQuestionInputs(e) {
+    const type = document.getElementById('type').value;
+
+    if (type === 'boolean') {
+      // Map active boolean checked radio to a new temporary hidden input
+      const checkedVal = document.querySelector('input[name="correctAnswerBool"]:checked').value;
+      const hiddenInput = document.createElement('input');
+      hiddenInput.type = 'hidden';
+      hiddenInput.name = 'correctAnswer';
+      hiddenInput.value = checkedVal;
+      document.getElementById('newQuestionForm').appendChild(hiddenInput);
+      return true;
+    }
+
+    // MCQ MCQ Validation
+    const optionInputs = document.querySelectorAll('.option-input-val');
+    const nonEmptyOptions = Array.from(optionInputs).map(i => i.value.trim()).filter(val => val);
+    
+    if (nonEmptyOptions.length < 2) {
+      alert('You must provide at least 2 non-empty options.');
+      e.preventDefault();
+      return false;
+    }
+
+    if (type === 'single') {
+      const selectedRadio = document.querySelector('input[name="correctAnswer"]:checked');
+      if (!selectedRadio || !selectedRadio.value.trim()) {
+        alert('Please select which option is correct by checking the circular radio button next to it.');
+        e.preventDefault();
+        return false;
+      }
+    } else if (type === 'multiple') {
+      const selectedChecks = document.querySelectorAll('input[name="correctAnswer[]"]:checked');
+      if (selectedChecks.length === 0) {
+        alert('Please check at least one correct answer option.');
+        e.preventDefault();
+        return false;
+      }
+      
+      // Filter out checkbox items that don't have option text
+      let validSelections = 0;
+      selectedChecks.forEach(c => {
+        if (c.value.trim()) validSelections++;
+      });
+      if (validSelections === 0) {
+        alert('Selected correct answer options cannot be empty.');
+        e.preventDefault();
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  // Set default MC layouts
+  adjustQuestionTypeLayout('single');
+</script>
+
+<%- include('../partials/footer') %>

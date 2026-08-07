@@ -1,0 +1,42 @@
+<%- include('../../partials/header') %>
+<%- include('../../partials/navbar') %>
+
+<div class="container py-5 text-center">
+    <div class="card shadow-sm border-0 rounded-4 w-50 mx-auto mt-5">
+        <div class="card-body p-5">
+            <h2 class="mb-4 text-primary"><i class="bi bi-controller"></i> Join Live Quiz</h2>
+            <form action="/student/live-quiz/join" method="POST">
+                <div class="mb-4">
+                    <label class="form-label text-start w-100 fw-bold">6-Digit Join Code</label>
+                    <input type="text" name="joinCode" class="form-control form-control-lg text-center fw-bold fs-3 tracking-widest mb-3" placeholder="997612" required maxlength="6" pattern="\d{6}">
+                    
+                    <label class="form-label text-start w-100 fw-bold">Your Display Name</label>
+                    <input type="text" name="displayName" class="form-control form-control-lg mb-3" placeholder="Enter your name" required>
+
+                    <label class="form-label text-start w-100 fw-bold">Choose Avatar</label>
+                    <div class="d-flex justify-content-between mb-3 fs-3">
+                        <label><input type="radio" name="avatar" value="🦊" checked class="d-none peer"> <span style="cursor:pointer;" class="p-2 border rounded-circle avatar-opt" onclick="selAvatar(this)">🦊</span></label>
+                        <label><input type="radio" name="avatar" value="🐼" class="d-none peer"> <span style="cursor:pointer;" class="p-2 border rounded-circle avatar-opt" onclick="selAvatar(this)">🐼</span></label>
+                        <label><input type="radio" name="avatar" value="🐸" class="d-none peer"> <span style="cursor:pointer;" class="p-2 border rounded-circle avatar-opt" onclick="selAvatar(this)">🐸</span></label>
+                        <label><input type="radio" name="avatar" value="🦁" class="d-none peer"> <span style="cursor:pointer;" class="p-2 border rounded-circle avatar-opt" onclick="selAvatar(this)">🦁</span></label>
+                        <label><input type="radio" name="avatar" value="🐯" class="d-none peer"> <span style="cursor:pointer;" class="p-2 border rounded-circle avatar-opt" onclick="selAvatar(this)">🐯</span></label>
+                        <label><input type="radio" name="avatar" value="🐨" class="d-none peer"> <span style="cursor:pointer;" class="p-2 border rounded-circle avatar-opt" onclick="selAvatar(this)">🐨</span></label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill shadow">Enter Quiz</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-opt { transition: all 0.2s; }
+input:checked + .avatar-opt { background: #e0f2fe; border-color: #0d6efd !important; transform: scale(1.1); box-shadow: 0 0 10px rgba(13,110,253,0.3); }
+</style>
+<script>
+function selAvatar(el) {
+    // Just relying on CSS sibling selector for the check styling
+}
+</script>
+
+<%- include('../../partials/footer') %>

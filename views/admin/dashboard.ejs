@@ -1,0 +1,378 @@
+<%- include('../partials/header') %>
+<div class="d-flex w-100" style="min-height: 100vh;">
+    <%- include('../partials/admin-sidebar') %>
+    
+    <main class="flex-grow-1  py-4 px-4 overflow-auto">
+        <!-- Platform Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="h3 fw-bold mb-1"><i class="bi bi-shield-lock text-primary me-2"></i>Admin Control Center</h2>
+                <p class="text-secondary-theme mb-0"><%= new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %> • System Time: <span id="clock"><%= new Date().toLocaleTimeString() %></span></p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/admin/settings" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-gear"></i> Settings</a>
+                <div class="rounded-circle   d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; font-size: 1.2rem;">
+                    AD
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Teacher Approvals Alert -->
+        <% if(typeof pendingTeachers !== 'undefined' && pendingTeachers.length > 0) { %>
+            <div class="card border-danger shadow-sm mb-4">
+                <div class="card-header bg-danger  d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Action Required: Teacher Approvals Pending</h5>
+                    <span class="badge  text-danger rounded-pill fs-6"><%= pendingTeachers.length %> requests</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Institution / Credential</th>
+                                    <th>Applied On</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% pendingTeachers.forEach(function(teacher) { %>
+                                    <tr>
+                                        <td class="fw-bold"><%= teacher.fullName %></td>
+                                        <td><a href="mailto:<%= teacher.email %>"><%= teacher.email %></a></td>
+                                        <td><span class="badge bg-secondary"><%= teacher.institutionName || 'Not specified' %></span></td>
+                                        <td><%= new Date(teacher.createdAt).toLocaleDateString() %></td>
+                                        <td class="text-end">
+                                            <div class="d-flex gap-2 justify-content-end">
+                                                <form action="/admin/teachers/<%= teacher.uid %>/approve" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-success fw-bold"><i class="bi bi-check-lg"></i> Approve</button>
+                                                </form>
+                                                <form action="/admin/teachers/<%= teacher.uid %>/reject" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to reject this teacher?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reject</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Stats Row (6 Cards) -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm h-100 text-center py-3 border-bottom border-4 border-primary">
+                    <div class="card-body p-2">
+                        <h3 class="fw-bold mb-1"><%= typeof stats !== 'undefined' ? stats.totalStudents : 0 %></h3>
+                        <p class="text-secondary-theme small mb-0 fw-bold text-uppercase">Students</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm h-100 text-center py-3 border-bottom border-4 border-success">
+                    <div class="card-body p-2">
+                        <h3 class="fw-bold mb-1"><%= typeof stats !== 'undefined' ? stats.totalTeachers : 0 %></h3>
+                        <p class="text-secondary-theme small mb-0 fw-bold text-uppercase">Teachers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm h-100 text-center py-3 border-bottom border-4 border-info">
+                    <div class="card-body p-2">
+                        <h3 class="fw-bold mb-1"><%= typeof stats !== 'undefined' ? stats.totalCourses : 0 %></h3>
+                        <p class="text-secondary-theme small mb-0 fw-bold text-uppercase">Courses</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm h-100 text-center py-3 border-bottom border-4 border-warning">
+                    <div class="card-body p-2">
+                        <h3 class="fw-bold mb-1"><%= typeof stats !== 'undefined' ? stats.totalTests : 0 %></h3>
+                        <p class="text-secondary-theme small mb-0 fw-bold text-uppercase">Tests</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm h-100 text-center py-3 border-bottom border-4 border-secondary">
+                    <div class="card-body p-2">
+                        <h3 class="fw-bold mb-1"><%= typeof stats !== 'undefined' ? stats.totalCertificates : 0 %></h3>
+                        <p class="text-secondary-theme small mb-0 fw-bold text-uppercase">Certificates</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm h-100 text-center py-3 border-bottom border-4 border-danger">
+                    <div class="card-body p-2">
+                        <h3 class="fw-bold mb-1 text-danger"><%= typeof stats !== 'undefined' ? stats.pendingTeachers : 0 %></h3>
+                        <p class="text-danger small mb-0 fw-bold text-uppercase">Pending Auth</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approved Teachers -->
+        <% if(typeof approvedTeachers !== 'undefined' && approvedTeachers.length > 0) { %>
+            <div class="card border-success shadow-sm mb-4">
+                <div class="card-header bg-success  d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-person-check-fill me-2"></i> Approved Teachers</h5>
+                    <span class="badge  text-success rounded-pill fs-6"><%= approvedTeachers.length %> active</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Approved By</th>
+                                    <th>Approved At</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% approvedTeachers.forEach(function(teacher) { %>
+                                    <tr>
+                                        <td class="fw-bold"><%= teacher.fullName %></td>
+                                        <td><a href="mailto:<%= teacher.email %>"><%= teacher.email %></a></td>
+                                        <td><span class="badge bg-secondary"><%= teacher.approvedBy || 'Admin' %></span></td>
+                                        <td><%= teacher.approvedAt ? new Date(teacher.approvedAt._seconds ? teacher.approvedAt._seconds * 1000 : teacher.approvedAt).toLocaleDateString() : 'N/A' %></td>
+                                        <td class="text-end">
+                                            <div class="d-flex gap-2 justify-content-end">
+                                                <a href="/admin/teachers/<%= teacher.uid || teacher.id %>/profile" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> View</a>
+                                                <form action="/admin/teachers/<%= teacher.uid || teacher.id %>/suspend" method="POST" class="d-inline" onsubmit="return confirm('Suspend this teacher?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pause-circle"></i> Suspend</button>
+                                                </form>
+                                                <form action="/admin/teachers/<%= teacher.uid || teacher.id %>/reset-password" method="POST" class="d-inline" onsubmit="return confirm('Reset password for this teacher?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-key"></i> Reset Password</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <div class="row g-4 mb-4">
+            <!-- Platform Growth Chart -->
+            <div class="col-12 col-xl-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header  border-bottom-0 pt-4 pb-2">
+                        <h5 class="fw-bold mb-0">Platform Growth</h5>
+                        <p class="text-secondary-theme small mb-0">User registration trends over the last 6 months</p>
+                    </div>
+                    <div class="card-body">
+                        <div style="height: 300px; width: 100%;">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions & System Health -->
+            <div class="col-12 col-xl-4">
+                <!-- Quick Actions -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header  border-bottom-0 pt-4 pb-2">
+                        <h5 class="fw-bold mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="/admin/users" class="btn btn-light w-100 py-3 border d-flex flex-column align-items-center  text-decoration-none hover-primary">
+                                    <i class="bi bi-people fs-4 text-primary mb-1"></i>
+                                    <span class="small fw-semibold">Manage Users</span>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="/admin/reports" class="btn btn-light w-100 py-3 border d-flex flex-column align-items-center  text-decoration-none hover-primary">
+                                    <i class="bi bi-bar-chart fs-4 text-success mb-1"></i>
+                                    <span class="small fw-semibold">View Reports</span>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="/admin/certificates" class="btn btn-light w-100 py-3 border d-flex flex-column align-items-center  text-decoration-none hover-primary">
+                                    <i class="bi bi-award fs-4 text-warning mb-1"></i>
+                                    <span class="small fw-semibold">Issue Cert</span>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="/admin/announcements/new" class="btn btn-light w-100 py-3 border d-flex flex-column align-items-center  text-decoration-none hover-primary">
+                                    <i class="bi bi-megaphone fs-4 text-info mb-1"></i>
+                                    <span class="small fw-semibold">Broadcast</span>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="/admin/storage" class="btn btn-light w-100 py-3 border d-flex flex-column align-items-center  text-decoration-none hover-primary">
+                                    <i class="bi bi-hdd fs-4 text-secondary mb-1"></i>
+                                    <span class="small fw-semibold">Storage</span>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="/admin/ai-settings" class="btn btn-light w-100 py-3 border d-flex flex-column align-items-center  text-decoration-none hover-primary">
+                                    <i class="bi bi-robot fs-4  mb-1"></i>
+                                    <span class="small fw-semibold">AI Settings</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="card border-0 shadow-sm  ">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-activity text-success me-2"></i> System Health</h6>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small">Firebase Firestore</span>
+                            <span class="badge bg-success rounded-pill px-2">Operational</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 4px;">
+                            <div class="progress-bar bg-success" style="width: 100%"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small">Google Gemini API</span>
+                            <span class="badge bg-success rounded-pill px-2">Operational</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 4px;">
+                            <div class="progress-bar bg-success" style="width: 100%"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small">Storage Usage</span>
+                            <span class="small text-secondary-theme"><%= typeof storageUsage !== 'undefined' ? storageUsage.usedGB : '0.5' %> / <%= typeof storageUsage !== 'undefined' ? storageUsage.totalGB : '5' %> GB</span>
+                        </div>
+                        <% var storagePercent = typeof storageUsage !== 'undefined' ? (storageUsage.usedGB / storageUsage.totalGB) * 100 : 10; %>
+                        <div class="progress mb-0" style="height: 6px;">
+                            <div class="progress-bar <%= storagePercent > 80 ? 'bg-danger' : (storagePercent > 60 ? 'bg-warning' : 'bg-info') %>" style="width: <%= storagePercent %>%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Registrations -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header  border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Recent Registrations</h5>
+                <a href="/admin/users" class="btn btn-sm btn-outline-primary">View All Users</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">User</th>
+                                <th>Role</th>
+                                <th>Email</th>
+                                <th>Registered On</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if(typeof recentUsers !== 'undefined' && recentUsers.length > 0) { %>
+                                <% recentUsers.forEach(function(user) { %>
+                                    <tr>
+                                        <td class="ps-4 fw-semibold">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="bg-secondary-subtle rounded-circle d-flex align-items-center justify-content-center " style="width: 32px; height: 32px;">
+                                                    <%= user.fullName ? user.fullName.charAt(0).toUpperCase() : 'U' %>
+                                                </div>
+                                                <%= user.fullName || 'Unknown' %>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <% if(user.role === 'student') { %>
+                                                <span class="badge bg-info-subtle text-info px-2 py-1">Student</span>
+                                            <% } else if(user.role === 'teacher') { %>
+                                                <span class="badge bg-success-subtle text-success px-2 py-1">Teacher</span>
+                                            <% } else if(user.role === 'admin') { %>
+                                                <span class="badge   px-2 py-1">Admin</span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary px-2 py-1"><%= user.role %></span>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-secondary-theme"><%= user.email %></td>
+                                        <td class="text-secondary-theme small"><%= new Date(user.createdAt).toLocaleString() %></td>
+                                        <td class="text-end pe-4">
+                                            <a href="/admin/users/<%= user.uid || user.id %>" class="btn btn-sm btn-light"><i class="bi bi-three-dots-vertical"></i></a>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-secondary-theme">No recent registrations found.</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Clock update
+        setInterval(() => {
+            const el = document.getElementById('clock');
+            if(el) el.innerText = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // Chart injection
+        const rawGrowth = <%- JSON.stringify(typeof platformGrowth !== 'undefined' ? platformGrowth : null) %>;
+        
+        const labels = rawGrowth?.labels || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+        const studentData = rawGrowth?.students || [150, 230, 380, 420, 510, 680];
+        const teacherData = rawGrowth?.teachers || [5, 12, 18, 24, 30, 45];
+
+        const ctx = document.getElementById('growthChart');
+        if(ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'New Students',
+                            data: studentData,
+                            backgroundColor: '#1d4ed8',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'New Teachers',
+                            data: teacherData,
+                            backgroundColor: '#10b981',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, stacked: true },
+                        x: { stacked: true, grid: { display: false } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>

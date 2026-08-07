@@ -1,0 +1,85 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100 d-flex align-items-center">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-7">
+
+        <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5  position-relative overflow-hidden">
+          
+          <!-- Verified Watermark / Stamp -->
+          <div class="position-absolute end-0 top-0 p-4 opacity-15">
+            <i class="bi bi-shield-fill-check display-1 text-success"></i>
+          </div>
+
+          <div class="text-center mb-5">
+            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1.5 fw-semibold mb-3">
+              <i class="bi bi-patch-check-fill me-1"></i> VERIFIED E-AWARD RECORD
+            </span>
+            <h1 class="h3 fw-bold  mb-1">Official Accomplishment Credentials</h1>
+            <p class="text-secondary small">This profile validates a certified environmental milestone completion.</p>
+          </div>
+
+          <!-- Roster of parameters -->
+          <div class=" rounded-4 p-4 border mb-5 small text-secondary">
+            <div class="row g-3">
+              
+              <div class="col-sm-6">
+                <span class="d-block text-secondary-theme">Awarded To:</span>
+                <strong class=" fs-6 text-uppercase"><%= certificate.studentName %></strong>
+              </div>
+
+              <div class="col-sm-6">
+                <span class="d-block text-secondary-theme">Certificate Number:</span>
+                <strong class=""><%= certificate.certificateNumber %></strong>
+              </div>
+
+              <div class="col-12 border-top pt-3">
+                <span class="d-block text-secondary-theme">Award Title:</span>
+                <strong class=" fs-6"><%= certificate.title %></strong>
+              </div>
+
+              <div class="col-12">
+                <span class="d-block text-secondary-theme">Accomplishment Description:</span>
+                <p class=" mb-0"><%= certificate.description %></p>
+              </div>
+
+              <div class="col-sm-6 border-top pt-3">
+                <span class="d-block text-secondary-theme">Issued By:</span>
+                <strong class=""><%= certificate.issuedBy %></strong>
+              </div>
+
+              <div class="col-sm-6 border-top pt-3">
+                <span class="d-block text-secondary-theme">Issue Timestamp:</span>
+                <strong class=""><%= new Date(certificate.issueDate).toLocaleString() %></strong>
+              </div>
+
+              <div class="col-sm-6">
+                <span class="d-block text-secondary-theme">Verification Code:</span>
+                <code class="text-success fw-bold"><%= certificate.verificationCode %></code>
+              </div>
+
+              <div class="col-sm-6">
+                <span class="d-block text-secondary-theme">Status:</span>
+                <span class="badge bg-success ">Active / Verified</span>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="text-center d-flex gap-2 justify-content-center">
+            <% if (certificate.pdfUrl) { %>
+              <a href="<%= certificate.pdfUrl %>" target="_blank" class="btn btn-success  rounded-pill px-5 shadow-sm fw-bold"><i class="bi bi-download"></i> Download E-Certificate PDF</a>
+            <% } %>
+            <a href="/verify" class="btn btn-outline-secondary rounded-pill px-4">Verify Another</a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row g-4">
+      <!-- Sidebar -->
+      <% if (userDoc.role === 'teacher') { %>
+        <%- include('../partials/teacher-sidebar') %>
+      <% } else { %>
+        <%- include('../partials/admin-sidebar') %>
+      <% } %>
+
+      <!-- Moderation Workspace -->
+      <div class="col-lg-9">
+        
+        <!-- Header Actions -->
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+          <div>
+            <h1 class="h3 fw-bold text-success-emphasis mb-1"><i class="bi bi-shield-exclamation text-danger"></i> Reported Flag Audits</h1>
+            <p class="text-secondary small mb-0">Inspect flagged discussion items, analyze toxicity reasons, and resolve or suspend. </p>
+          </div>
+          <a href="/forum" class="btn btn-outline-success rounded-pill px-4 shadow-sm btn-sm fw-bold">Back to Forum</a>
+        </div>
+
+        <!-- Roster table -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 ">
+          <% if (reports.length === 0) { %>
+            <p class="text-secondary-theme small text-center my-4">No pending reported audits found. System is clean.</p>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Report Details</th>
+                    <th>Discussion Title</th>
+                    <th>Reason Given</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% reports.forEach(r => { %>
+                    <tr>
+                      <td>
+                        <span class="d-block fw-semibold ">ID: <%= r.reportId %></span>
+                        <span class="text-secondary-theme text-xs">Date: <%= new Date(r.createdAt).toLocaleDateString() %></span>
+                      </td>
+                      <td>
+                        <% if (r.post) { %>
+                          <a href="/forum/<%= r.postId %>" class=" fw-semibold text-decoration-none hover-text-success"><%= r.post.title %></a>
+                        <% } else { %>
+                          <span class="text-danger small">Post Deleted</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <span class="text-secondary"><%= r.reason %></span>
+                      </td>
+                      <td class="text-end">
+                        <div class="d-flex justify-content-end gap-1.5">
+                          <% if (r.post) { %>
+                            <form action="/forum/delete/<%= r.postId %>" method="POST" onsubmit="return confirm('Confirm removal?');" class="d-inline">
+                              <button type="submit" class="btn btn-xs btn-danger rounded-pill px-2.5">Remove Post</button>
+                            </form>
+                          <% } %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

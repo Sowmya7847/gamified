@@ -1,0 +1,276 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row h-100" style="min-height: calc(100vh - 150px);">
+    
+    <!-- LEFT PANEL: Sessions -->
+    <div class="col-lg-3 border-end d-flex flex-column mb-4 mb-lg-0">
+      <button class="btn btn-primary w-100 mb-3" onclick="startNewChat()">
+        <i class="bi bi-plus-lg"></i> New Chat
+      </button>
+      
+      <div class="mb-3">
+        <label class="form-label text-secondary-theme small">Quick Start (Subject)</label>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-outline-secondary quick-subject" data-subject="Physics">Physics</button>
+          <button class="btn btn-sm btn-outline-secondary quick-subject" data-subject="Chemistry">Chemistry</button>
+          <button class="btn btn-sm btn-outline-secondary quick-subject" data-subject="Maths">Maths</button>
+          <button class="btn btn-sm btn-outline-secondary quick-subject" data-subject="Biology">Biology</button>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label text-secondary-theme small">NCERT Class</label>
+        <select class="form-select form-select-sm" id="classSelector">
+          <option value="12">Class 12</option>
+          <option value="11">Class 11</option>
+          <option value="10">Class 10</option>
+          <option value="9">Class 9</option>
+          <option value="8">Class 8</option>
+        </select>
+      </div>
+
+      <hr>
+      <h6 class="text-secondary-theme mb-2">Previous Chats</h6>
+      <div class="list-group list-group-flush overflow-auto flex-grow-1" id="chatHistoryList">
+        <!-- Will be populated by JS from localStorage/Firestore -->
+        <div class="text-secondary-theme small p-2">History loading...</div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Chat Area -->
+    <div class="col-lg-9 d-flex flex-column h-100 position-relative">
+      
+      <!-- Top Bar -->
+      <div class="d-flex justify-content-between align-items-center  p-3 rounded-top border">
+        <div>
+          <h5 class="mb-0" id="currentChatTitle">AI Tutor</h5>
+          <small class="text-secondary-theme" id="currentChatContext">Ask me anything about your NCERT syllabus</small>
+        </div>
+        <button class="btn btn-sm btn-outline-danger" onclick="clearChat()">
+          <i class="bi bi-trash"></i> Clear Chat
+        </button>
+      </div>
+
+      <!-- Messages Container -->
+      <div class="flex-grow-1  border-start border-end border-bottom p-3 overflow-auto" id="messagesContainer" style="max-height: 60vh;">
+        <!-- Welcome Message -->
+        <div class="d-flex mb-4">
+          <div class="flex-shrink-0 me-3">
+            <div class="bg-primary  rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+              <i class="bi bi-robot"></i>
+            </div>
+          </div>
+          <div class="flex-grow-1  p-3 rounded-3" style="border-top-left-radius: 0 !important;">
+            <p class="mb-0">Hello <%= userDoc.name || 'Student' %>! I'm your AI Tutor. How can I help you with your studies today?</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing Indicator (Hidden by default) -->
+      <div class="d-none mb-3 px-3 w-100" id="typingIndicator">
+        <div class="d-flex">
+          <div class="flex-shrink-0 me-3">
+            <div class="bg-primary  rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+              <i class="bi bi-robot"></i>
+            </div>
+          </div>
+          <div class="flex-grow-1  p-3 rounded-3" style="border-top-left-radius: 0 !important; max-width: 100px;">
+            <div class="typing-dots d-flex gap-1">
+              <span class="dot spinner-grow spinner-grow-sm text-secondary"></span>
+              <span class="dot spinner-grow spinner-grow-sm text-secondary"></span>
+              <span class="dot spinner-grow spinner-grow-sm text-secondary"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Prompts -->
+      <div class="p-2 border-start border-end  d-flex gap-2 overflow-auto" id="quickPrompts">
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="sendQuickPrompt('Explain Newton\'s Laws of Motion')">Explain Newton's Laws</button>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="sendQuickPrompt('Summarize Chapter 1')">Summarize Chapter 1</button>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="sendQuickPrompt('How to solve quadratic equations?')">Solve this quadratic</button>
+      </div>
+
+      <!-- Input Area -->
+      <div class="p-3 border rounded-bottom ">
+        <form id="chatForm" class="d-flex gap-2">
+          <button type="button" class="btn btn-light border" title="Attach file"><i class="bi bi-paperclip"></i></button>
+          <textarea class="form-control" id="chatInput" rows="1" placeholder="Type your message... (Enter to send, Shift+Enter for newline)" style="resize: none;"></textarea>
+          <button type="button" class="btn btn-light border" title="Voice input"><i class="bi bi-mic"></i></button>
+          <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send"></i></button>
+        </form>
+        <div class="text-end mt-1"><small class="text-secondary-theme" id="charCount">0 / 2000</small></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  .typing-dots .dot { animation: typing 1.4s infinite ease-in-out both; }
+  .typing-dots .dot:nth-child(1) { animation-delay: -0.32s; }
+  .typing-dots .dot:nth-child(2) { animation-delay: -0.16s; }
+  @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+  let chatHistory = [];
+  const container = document.getElementById('messagesContainer');
+  const form = document.getElementById('chatForm');
+  const input = document.getElementById('chatInput');
+  const typingIndicator = document.getElementById('typingIndicator');
+  const classSelector = document.getElementById('classSelector');
+
+  // Set default class if available
+  if('<%= userDoc.class || "" %>') {
+    classSelector.value = '<%= userDoc.class %>'.replace(/\D/g, '');
+  }
+
+  // Load chat history from localStorage
+  const savedHistory = localStorage.getItem('aiChatHistory');
+  if (savedHistory) {
+    try {
+      chatHistory = JSON.parse(savedHistory);
+      renderHistory();
+    } catch(e) { console.error('Failed to parse history'); }
+  }
+
+  function saveHistory() {
+    localStorage.setItem('aiChatHistory', JSON.stringify(chatHistory));
+  }
+
+  function startNewChat() {
+    chatHistory = [];
+    saveHistory();
+    container.innerHTML = `
+      <div class="d-flex mb-4">
+        <div class="flex-shrink-0 me-3">
+          <div class="bg-primary  rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+            <i class="bi bi-robot"></i>
+          </div>
+        </div>
+        <div class="flex-grow-1  p-3 rounded-3" style="border-top-left-radius: 0 !important;">
+          <p class="mb-0">Started a new session. How can I help?</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function clearChat() {
+    if(confirm('Are you sure you want to clear the chat history?')) {
+      startNewChat();
+    }
+  }
+
+  function appendMessage(role, content) {
+    const div = document.createElement('div');
+    div.className = 'd-flex mb-4 ' + (role === 'user' ? 'justify-content-end' : '');
+    
+    if (role === 'user') {
+      div.innerHTML = `
+        <div class="bg-primary  p-3 rounded-3 shadow-sm" style="border-top-right-radius: 0 !important; max-width: 80%;">
+          <p class="mb-0" style="white-space: pre-wrap;">${content}</p>
+        </div>
+      `;
+    } else {
+      const parsedContent = marked.parse(content);
+      div.innerHTML = `
+        <div class="flex-shrink-0 me-3">
+          <div class="bg-primary  rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+            <i class="bi bi-robot"></i>
+          </div>
+        </div>
+        <div class="flex-grow-1  p-3 rounded-3 shadow-sm" style="border-top-left-radius: 0 !important; max-width: 80%; overflow-x: auto;">
+          ${parsedContent}
+        </div>
+      `;
+    }
+    container.appendChild(div);
+    scrollToBottom();
+  }
+
+  function renderHistory() {
+    chatHistory.forEach(msg => appendMessage(msg.role, msg.content));
+  }
+
+  function scrollToBottom() {
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function sendQuickPrompt(text) {
+    input.value = text;
+    form.dispatchEvent(new Event('submit'));
+  }
+
+  document.querySelectorAll('.quick-subject').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const subject = e.target.dataset.subject;
+      document.getElementById('currentChatContext').textContent = `Subject: ${subject}`;
+      input.value = `I need help studying ${subject} for Class ${classSelector.value}.`;
+      input.focus();
+    });
+  });
+
+  input.addEventListener('input', () => {
+    document.getElementById('charCount').textContent = `${input.value.length} / 2000`;
+    input.style.height = 'auto';
+    input.style.height = (input.scrollHeight < 120 ? input.scrollHeight : 120) + 'px';
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.dispatchEvent(new Event('submit'));
+    }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Append user msg
+    appendMessage('user', text);
+    chatHistory.push({ role: 'user', content: text });
+    saveHistory();
+    
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('charCount').textContent = '0 / 2000';
+    
+    typingIndicator.classList.remove('d-none');
+    scrollToBottom();
+
+    try {
+      const response = await fetch('/student/ai-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          message: text,
+          class: classSelector.value,
+          history: chatHistory.slice(0, -1) // Send all but the last msg
+        })
+      });
+
+      const data = await response.json();
+      typingIndicator.classList.add('d-none');
+
+      if (response.ok) {
+        appendMessage('ai', data.response);
+        chatHistory.push({ role: 'ai', content: data.response });
+        saveHistory();
+      } else {
+        appendMessage('ai', `**Error:** ${data.error || 'Failed to get response.'}`);
+      }
+    } catch (error) {
+      typingIndicator.classList.add('d-none');
+      appendMessage('ai', `**Network Error:** Could not reach the server.`);
+      console.error(error);
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>

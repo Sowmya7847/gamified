@@ -1,0 +1,212 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<%
+// Helper function to format JS Date into datetime-local YYYY-MM-DDTHH:MM input format
+const formatDatetimeLocal = (dateVal) => {
+  if (!dateVal) return '';
+  const d = new Date(dateVal);
+  const pad = (num) => String(num).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const mm = pad(d.getMonth() + 1);
+  const dd = pad(d.getDate());
+  const hh = pad(d.getHours());
+  const min = pad(d.getMinutes());
+  return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+};
+%>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+    
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        
+        <!-- Error Alerts -->
+        <% if (error) { %>
+          <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% } %>
+
+        <div class="card border-0 shadow-sm rounded-4  overflow-hidden">
+          <div class="card-header-gradient  p-4">
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-gear-fill me-2"></i>Edit Test Configuration</h1>
+            <p class="-80 mb-0">Modify parameters, limits, and review constraints for <%= test.title %>.</p>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <form action="/teacher/test/edit-test/<%= test.testId %>" method="POST" onsubmit="return validateTestForm(event);">
+              
+              <!-- Section 1: Basic Information -->
+              <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">1. General Information</h3>
+              
+              <div class="mb-3">
+                <label for="title" class="form-label fw-semibold text-secondary">Test Title</label>
+                <input type="text" class="form-control focus-ring-none  border-0 py-2.5" id="title" name="title" value="<%= test.title %>" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="description" class="form-label fw-semibold text-secondary">Description</label>
+                <textarea class="form-control focus-ring-none  border-0" id="description" name="description" rows="3" required><%= test.description %></textarea>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label for="category" class="form-label fw-semibold text-secondary">Category</label>
+                  <% const isCustomCat = !categories.includes(test.category); %>
+                  <select class="form-select focus-ring-none  border-0 py-2.5" id="category" name="category" onchange="toggleCustomCategory(this);" required>
+                    <% categories.forEach(cat => { %>
+                      <option value="<%= cat %>" <%= test.category === cat ? 'selected' : '' %>><%= cat %></option>
+                    <% }); %>
+                    <option value="Custom" <%= isCustomCat ? 'selected' : '' %>>Custom (Specify Below)</option>
+                  </select>
+                </div>
+                
+                <div class="col-md-6">
+                  <label for="difficulty" class="form-label fw-semibold text-secondary">Difficulty Level</label>
+                  <select class="form-select focus-ring-none  border-0 py-2.5" id="difficulty" name="difficulty" required>
+                    <option value="Easy" <%= test.difficulty === 'Easy' ? 'selected' : '' %>>Easy</option>
+                    <option value="Medium" <%= test.difficulty === 'Medium' ? 'selected' : '' %>>Medium</option>
+                    <option value="Hard" <%= test.difficulty === 'Hard' ? 'selected' : '' %>>Hard</option>
+                  </select>
+                </div>
+
+                <div class="col-12 <%= isCustomCat ? '' : 'd-none' %>" id="customCategoryWrapper">
+                  <label for="customCategory" class="form-label fw-semibold text-secondary">Custom Category Name</label>
+                  <input type="text" class="form-control focus-ring-none  border-0 py-2.5" id="customCategory" name="customCategory" value="<%= isCustomCat ? test.category : '' %>" placeholder="e.g. Marine Ecosystems">
+                </div>
+
+                <div class="col-md-12 mt-3">
+                  <label for="targetClass" class="form-label fw-semibold text-secondary">Target Class (Optional)</label>
+                  <select class="form-select focus-ring-none border-0 py-2.5" id="targetClass" name="targetClass">
+                    <option value="All" <%= test.targetClass === 'All' || !test.targetClass ? 'selected' : '' %>>All Classes (Default)</option>
+                    <% for(let i=1; i<=12; i++) { %>
+                      <option value="<%= i %>" <%= String(test.targetClass) === String(i) ? 'selected' : '' %>>Class <%= i %></option>
+                    <% } %>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Section 2: Parameters & Time Limits -->
+              <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">2. Test Constraints</h3>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <label for="timeLimit" class="form-label fw-semibold text-secondary">Time Limit (Minutes)</label>
+                  <input type="number" class="form-control focus-ring-none  border-0 py-2.5" id="timeLimit" name="timeLimit" value="<%= test.timeLimit %>" min="0" required>
+                  <span class="text-secondary-theme small" style="font-size: 0.75rem;">(0 for unlimited duration)</span>
+                </div>
+                
+                <div class="col-md-4">
+                  <label for="passingMarks" class="form-label fw-semibold text-secondary">Passing Score (Points)</label>
+                  <input type="number" class="form-control focus-ring-none  border-0 py-2.5" id="passingMarks" name="passingMarks" value="<%= test.passingMarks %>" min="1" required>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="maxAttempts" class="form-label fw-semibold text-secondary">Max Attempts Allowed</label>
+                  <input type="number" class="form-control focus-ring-none  border-0 py-2.5" id="maxAttempts" name="maxAttempts" value="<%= test.maxAttempts %>" min="0" required>
+                  <span class="text-secondary-theme small" style="font-size: 0.75rem;">(0 for unlimited attempts)</span>
+                </div>
+              </div>
+
+              <!-- Section 3: Availability Window -->
+              <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">3. Availability Settings</h3>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label for="startDate" class="form-label fw-semibold text-secondary">Start Date & Time</label>
+                  <input type="datetime-local" class="form-control focus-ring-none  border-0 py-2.5" id="startDate" name="startDate" value="<%= formatDatetimeLocal(test.startDate) %>">
+                  <span class="text-secondary-theme small" style="font-size: 0.75rem;">(Optional)</span>
+                </div>
+                
+                <div class="col-md-6">
+                  <label for="endDate" class="form-label fw-semibold text-secondary">End Date & Time</label>
+                  <input type="datetime-local" class="form-control focus-ring-none  border-0 py-2.5" id="endDate" name="endDate" value="<%= formatDatetimeLocal(test.endDate) %>">
+                  <span class="text-secondary-theme small" style="font-size: 0.75rem;">(Optional)</span>
+                </div>
+              </div>
+
+              <!-- Section 4: Rules & Features Toggles -->
+              <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">4. Layout & Review Toggles</h3>
+
+              <div class="row g-3 mb-4">
+                <!-- Randomization -->
+                <div class="col-md-6">
+                  <div class="form-check form-switch mb-2">
+                    <input class="form-check-input text-success" type="checkbox" id="randomizeQuestions" name="randomizeQuestions" value="true" <%= test.randomizeQuestions ? 'checked' : '' %>>
+                    <label class="form-check-label fw-medium text-secondary" for="randomizeQuestions">Randomize Question Order</label>
+                  </div>
+                  <div class="form-check form-switch mb-2">
+                    <input class="form-check-input text-success" type="checkbox" id="randomizeOptions" name="randomizeOptions" value="true" <%= test.randomizeOptions ? 'checked' : '' %>>
+                    <label class="form-check-label fw-medium text-secondary" for="randomizeOptions">Randomize Options Shuffling</label>
+                  </div>
+                  <div class="form-check form-switch">
+                    <input class="form-check-input text-success" type="checkbox" id="allowResume" name="allowResume" value="true" <%= test.allowResume ? 'checked' : '' %>>
+                    <label class="form-check-label fw-medium text-secondary" for="allowResume">Allow Resume Mid-Test</label>
+                  </div>
+                </div>
+
+                <!-- Review settings -->
+                <div class="col-md-6">
+                  <div class="form-check form-switch mb-2">
+                    <input class="form-check-input text-success" type="checkbox" id="showCorrectAnswers" name="showCorrectAnswers" value="true" <%= test.showCorrectAnswers ? 'checked' : '' %>>
+                    <label class="form-check-label fw-medium text-secondary" for="showCorrectAnswers">Show Correct Answers in Review</label>
+                  </div>
+                  <div class="form-check form-switch mb-2">
+                    <input class="form-check-input text-success" type="checkbox" id="showExplanations" name="showExplanations" value="true" <%= test.showExplanations ? 'checked' : '' %>>
+                    <label class="form-check-label fw-medium text-secondary" for="showExplanations">Show Explanations in Review</label>
+                  </div>
+                  <div class="form-check form-switch">
+                    <input class="form-check-input text-success" type="checkbox" id="showFinalScore" name="showFinalScore" value="true" <%= test.showFinalScore ? 'checked' : '' %>>
+                    <label class="form-check-label fw-medium text-secondary" for="showFinalScore">Show Score Summary Immediately</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Form Buttons -->
+              <div class="d-flex gap-2 justify-content-end border-top pt-4 mt-4">
+                <a href="/teacher/test/test-list" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                <button type="submit" class="btn btn-success rounded-pill px-4  shadow-sm hover-translate">Save Settings</button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  function toggleCustomCategory(select) {
+    const wrapper = document.getElementById('customCategoryWrapper');
+    const customInput = document.getElementById('customCategory');
+    if (select.value === 'Custom') {
+      wrapper.classList.remove('d-none');
+      customInput.required = true;
+    } else {
+      wrapper.classList.add('d-none');
+      customInput.required = false;
+      customInput.value = '';
+    }
+  }
+
+  function validateTestForm(e) {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+
+    if (startDate && endDate) {
+      if (new Date(startDate) >= new Date(endDate)) {
+        alert('End availability date must be after the start availability date.');
+        e.preventDefault();
+        return false;
+      }
+    }
+    return true;
+  }
+</script>
+
+<%- include('../partials/footer') %>

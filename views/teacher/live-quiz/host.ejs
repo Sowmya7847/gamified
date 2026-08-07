@@ -1,0 +1,142 @@
+<%- include('../../partials/header') %>
+<%- include('../../partials/navbar') %>
+
+<div class="container py-5 text-center">
+    <h2><%= title %></h2>
+    <div class="card shadow border-0 mt-4 bg-primary text-white p-5 rounded-4">
+        <h3>Join Code</h3>
+        <h1 class="display-1 fw-bold tracking-widest my-3" style="letter-spacing: 5px;"><%= quiz.joinCode %></h1>
+        <p class="lead">Ask students to join at /student/live-quiz and enter this code.</p>
+    </div>
+
+    <div class="mt-5">
+        <h4 id="statusText">Waiting to start...</h4>
+        <div id="participantsArea" class="mt-4 mb-5">
+            <h5>Participants: <span id="participantCount">0</span></h5>
+            <div id="participantList" class="d-flex flex-wrap gap-3 justify-content-center mt-3">
+                <!-- Participants injected here -->
+            </div>
+        </div>
+        <h3 id="currentQuestion" class="mt-4 text-primary d-none"></h3>
+        
+        <div id="statsArea" class="mt-4 d-none row justify-content-center">
+            <!-- stats injected here -->
+        </div>
+
+        <div id="leaderboardArea" class="mt-4 d-none">
+            <h3>Final Leaderboard</h3>
+            <ul id="leaderboardList" class="list-group w-50 mx-auto mt-3"></ul>
+        </div>
+
+        <div class="mt-5">
+            <button id="nextBtn" class="btn btn-primary btn-lg" onclick="nextQuestion()">Start Quiz / Next Question</button>
+            <button id="revealBtn" class="btn btn-warning btn-lg d-none" onclick="revealResults()">Reveal Results</button>
+            <button id="endBtn" class="btn btn-danger btn-lg" onclick="endQuiz()">End Quiz</button>
+        </div>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const joinCode = '<%= quiz.joinCode %>';
+    const quizId = '<%= quizId %>';
+    const totalQuestions = parseInt('<%= totalQuestions %>');
+    
+    socket.emit('join', joinCode);
+
+    let currentIndex = -1;
+    let pCount = 0;
+    let responseCount = 0;
+
+    socket.on('participant-joined', (data) => {
+        pCount++;
+        document.getElementById('participantCount').innerText = pCount;
+        const list = document.getElementById('participantList');
+        const badge = document.createElement('div');
+        badge.className = 'badge bg-light text-dark border p-3 rounded-pill shadow-sm fs-5 animate__animated animate__bounceIn';
+        badge.innerHTML = `${data.avatar} ${data.name}`;
+        list.appendChild(badge);
+    });
+
+    socket.on('student-answered', () => {
+        responseCount++;
+        document.getElementById('statusText').innerText = `Responses: ${responseCount} / ${pCount}`;
+    });
+
+    async function nextQuestion() {
+        if(currentIndex >= totalQuestions - 1) {
+            alert('No more questions!');
+            return;
+        }
+        responseCount = 0;
+        const res = await fetch(`/teacher/live-quiz/${quizId}/next`, { method: 'POST' });
+        const data = await res.json();
+        if(data.success) {
+            currentIndex = data.currentIndex;
+            document.getElementById('statusText').innerText = `Question ${currentIndex + 1} is live!`;
+            document.getElementById('currentQuestion').classList.remove('d-none');
+            document.getElementById('currentQuestion').innerText = `Displaying Question ${currentIndex + 1} to students`;
+            
+            document.getElementById('participantsArea').classList.add('d-none');
+            document.getElementById('nextBtn').classList.add('d-none');
+            document.getElementById('revealBtn').classList.remove('d-none');
+            document.getElementById('statsArea').classList.add('d-none');
+        }
+    }
+
+    async function revealResults() {
+        const res = await fetch(`/teacher/live-quiz/${quizId}/reveal`, { method: 'POST' });
+        const data = await res.json();
+        if(data.success) {
+            document.getElementById('statusText').innerText = `Results Revealed!`;
+            const stats = document.getElementById('statsArea');
+            stats.classList.remove('d-none');
+            stats.innerHTML = '';
+            
+            for(let i=0; i<4; i++) {
+                const count = data.counts[i] || 0;
+                stats.innerHTML += `
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <h5>Option ${i+1}</h5>
+                            <h2>${count}</h2>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            
+            document.getElementById('revealBtn').classList.add('d-none');
+            document.getElementById('nextBtn').classList.remove('d-none');
+            document.getElementById('nextBtn').innerText = 'Next Question';
+        }
+    }
+
+    async function endQuiz() {
+        const res = await fetch(`/teacher/live-quiz/${quizId}/end`, { method: 'POST' });
+        const data = await res.json();
+        if(data.success) {
+            document.getElementById('statusText').innerText = "Quiz Ended";
+            document.getElementById('nextBtn').classList.add('d-none');
+            document.getElementById('revealBtn').classList.add('d-none');
+            document.getElementById('endBtn').classList.add('d-none');
+            document.getElementById('currentQuestion').classList.add('d-none');
+            document.getElementById('statsArea').classList.add('d-none');
+            
+            const lbArea = document.getElementById('leaderboardArea');
+            const lbList = document.getElementById('leaderboardList');
+            lbArea.classList.remove('d-none');
+            lbList.innerHTML = '';
+            
+            data.leaderboard.forEach((user, idx) => {
+                lbList.innerHTML += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">#${idx+1} ${user.name}</span>
+                    <span class="badge bg-primary rounded-pill">${user.score} pts</span>
+                </li>`;
+            });
+        }
+    }
+</script>
+
+<%- include('../../partials/footer') %>

@@ -1,0 +1,185 @@
+/* 
+  NCERT LMS Design System
+  Canonical source of truth for themes and tokens. 
+*/
+
+:root {
+  /* LIGHT THEME â€” Full token set */
+  --bg: #F7F2E8;
+  --surface: #FFFFFF;
+  --text: #263D35;
+  --border: #e5e5e5;
+
+  /* Extended tokens */
+  --background: #F8FAFC;
+  --card: #FFFFFF;
+  
+  --primary: #2563EB;
+  --secondary: #7C3AED;
+  --accent: #F59E0B;
+  --success: #16A34A;
+  --danger: #DC2626;
+  
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  
+  --shadow: 0 10px 30px rgba(0,0,0,.08);
+  --border-radius: 24px;
+
+  /* Navbar */
+  --lms-navbar-bg: rgba(255, 255, 255, 0.95);
+  --lms-navbar-border: rgba(0,0,0,0.06);
+}
+
+[data-theme="dark"], 
+[data-bs-theme="dark"] {
+  /* DARK THEME */
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --text: #ffffff;
+  --border: #333333;
+
+  /* Extended tokens */
+  --background: #020617;
+  --card: #111827;
+  
+  --primary: #60A5FA;
+  --secondary: #A78BFA;
+  --accent: #FBBF24;
+  --success: #4ADE80;
+  --danger: #F87171;
+  
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+
+  --shadow: 0 12px 40px rgba(0,0,0,.45);
+
+  /* Navbar */
+  --lms-navbar-bg: rgba(18, 18, 18, 0.97);
+  --lms-navbar-border: rgba(255,255,255,0.06);
+}
+
+/* Base Body Styles */
+body {
+  background-color: var(--background) !important;
+  color: var(--text-primary) !important;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Typography (Phase 5) */
+h1, h2, h3, h4, h5, h6, .outfit-heading {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+p, span, div {
+  font-family: 'Inter', sans-serif;
+}
+
+.text-muted, .text-secondary-theme {
+  color: var(--text-secondary) !important;
+}
+
+/* Global Component Classes */
+.card, .theme-card {
+  background-color: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--border-radius) !important;
+  box-shadow: var(--shadow) !important;
+  color: var(--text-primary) !important;
+  transition: all 150ms ease-in-out !important;
+}
+
+/* Inputs */
+.form-control, .form-select {
+  background-color: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+  transition: all 150ms ease-in-out !important;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+}
+
+/* Override utility classes that might have been hardcoded */
+.bg-white, .bg-light {
+  background-color: var(--surface) !important;
+}
+
+.bg-dark {
+  background-color: var(--surface) !important; /* Re-mapped so dark sections don't ruin light mode */
+}
+
+.text-dark {
+  color: var(--text-primary) !important;
+}
+
+.text-white {
+  color: var(--text-primary) !important; /* Forces contrast if it was hardcoded on a light background */
+}
+
+.btn-primary {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #FFFFFF !important;
+  transition: all 150ms ease-in-out !important;
+}
+
+.btn-secondary {
+  background-color: var(--secondary) !important;
+  border-color: var(--secondary) !important;
+  color: #FFFFFF !important;
+  transition: all 150ms ease-in-out !important;
+}
+
+.border-light, .border-dark {
+  border-color: var(--border) !important;
+}
+
+/* ==========================================
+   NAVBAR — Theme-Aware
+   ========================================== */
+.lms-navbar {
+  background: var(--lms-navbar-bg, rgba(255,255,255,0.95)) !important;
+  border-bottom: 1px solid var(--lms-navbar-border, rgba(0,0,0,0.06)) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 1030;
+}
+
+.lms-navbar .navbar-brand .text-gradient {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.lms-navbar .dropdown-menu {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.lms-navbar .dropdown-item {
+  color: var(--text-primary) !important;
+}
+
+.lms-navbar .dropdown-item:hover {
+  background: var(--surface) !important;
+  opacity: 0.85;
+}
+
+.lms-navbar .search-bar {
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+}
+
+#themeToggleBtn:hover,
+#notificationBtn:hover {
+  opacity: 0.8;
+  transform: scale(1.05);
+  transition: all 150ms ease-in-out;
+}

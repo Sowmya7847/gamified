@@ -1,0 +1,97 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Header Actions -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <h1 class="display-6 fw-bold text-success-emphasis mb-1">My Submissions</h1>
+        <p class="text-secondary mb-0">Browse and inspect your accepted eco-challenges, drafts, and approved points logs.</p>
+      </div>
+      <div>
+        <a href="/student/challenge/challenge-list" class="btn btn-success rounded-pill px-4  shadow-sm hover-translate">
+          Browse Challenges
+        </a>
+      </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="card border-0 shadow-sm rounded-4  overflow-hidden">
+      <div class="card-body p-0">
+        <% if (submissions.length === 0) { %>
+          <div class="text-center py-5">
+            <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="bi bi-clock-history fs-3"></i>
+            </div>
+            <h3 class="h6 fw-bold text-secondary mb-1">No Challenges Accepted</h3>
+            <p class="text-secondary-theme small">You have not accepted or submitted any eco-challenges yet.</p>
+          </div>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class=" text-secondary-theme small font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Challenge Name</th>
+                  <th class="py-3">Points Pool</th>
+                  <th class="py-3">Last Updated</th>
+                  <th class="py-3">Status</th>
+                  <th class="py-3 text-center">Points Earned</th>
+                  <th class="px-4 py-3 text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% submissions.forEach(s => { %>
+                  <tr>
+                    <td class="px-4 py-3">
+                      <span class="d-block fw-bold "><%= s.challengeTitle %></span>
+                    </td>
+                    <td class="py-3 text-secondary small">
+                      <%= s.challengePoints %> Pts
+                    </td>
+                    <td class="py-3 text-secondary-theme small">
+                      <%= new Date(s.updatedAt).toLocaleString() %>
+                    </td>
+                    <td class="py-3">
+                      <% if (s.status === 'accepted') { %>
+                        <span class="badge bg-info  px-2.5 py-1.5 rounded-pill fw-semibold"><i class="bi bi-check2"></i> Accepted</span>
+                      <% } else if (s.status === 'draft') { %>
+                        <span class="badge bg-secondary  px-2.5 py-1.5 rounded-pill fw-semibold"><i class="bi bi-pencil"></i> Draft</span>
+                      <% } else if (s.status === 'pending') { %>
+                        <span class="badge bg-warning text-warning-emphasis px-2.5 py-1.5 rounded-pill fw-semibold"><i class="bi bi-hourglass-split"></i> Reviewing</span>
+                      <% } else if (s.status === 'approved') { %>
+                        <span class="badge bg-success  px-2.5 py-1.5 rounded-pill fw-semibold"><i class="bi bi-check-circle-fill"></i> Approved</span>
+                      <% } else if (s.status === 'resubmit_requested') { %>
+                        <span class="badge bg-primary  px-2.5 py-1.5 rounded-pill fw-semibold"><i class="bi bi-arrow-counterclockwise"></i> Resubmit</span>
+                      <% } else { %>
+                        <span class="badge bg-danger  px-2.5 py-1.5 rounded-pill fw-semibold"><i class="bi bi-x-circle"></i> Rejected</span>
+                      <% } %>
+                    </td>
+                    <td class="py-3 text-center fw-bold text-success">
+                      <%= s.status === 'approved' ? '+' + s.pointsAwarded : '0' %>
+                    </td>
+                    <td class="px-4 py-3 text-end">
+                      <% if (['accepted', 'draft', 'resubmit_requested'].includes(s.status)) { %>
+                        <a href="/student/challenge/submit/<%= s.challengeId %>" class="btn btn-success btn-sm rounded-pill px-3">
+                          <i class="bi bi-pencil-square"></i> Edit / Submit
+                        </a>
+                      <% } else { %>
+                        <a href="/student/challenge/submission-details/<%= s.submissionId %>" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                          <i class="bi bi-eye"></i> Details
+                        </a>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

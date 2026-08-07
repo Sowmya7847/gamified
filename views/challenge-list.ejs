@@ -1,0 +1,135 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Header Actions -->
+    <div class="mb-4">
+      <h1 class="display-6 fw-bold text-success-emphasis mb-1">Eco-Challenges</h1>
+      <p class="text-secondary mb-0">Browse real-world environmental tasks, submit evidence, and earn sustainability points.</p>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="card border-0 shadow-sm rounded-4 p-4  mb-5">
+      <form action="/student/challenge/challenge-list" method="GET" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="filterCategory" class="form-label fw-semibold text-secondary small">Filter by Topic</label>
+          <select class="form-select  border-0 py-2.5 small" id="filterCategory" name="category">
+            <option value="">All Topics</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+        </div>
+        
+        <div class="col-md-3">
+          <label for="filterDifficulty" class="form-label fw-semibold text-secondary small">Difficulty Level</label>
+          <select class="form-select  border-0 py-2.5 small" id="filterDifficulty" name="difficulty">
+            <option value="">All Levels</option>
+            <option value="Easy" <%= filters.difficulty === 'Easy' ? 'selected' : '' %>>Easy</option>
+            <option value="Medium" <%= filters.difficulty === 'Medium' ? 'selected' : '' %>>Medium</option>
+            <option value="Hard" <%= filters.difficulty === 'Hard' ? 'selected' : '' %>>Hard</option>
+          </select>
+        </div>
+        
+        <div class="col-md-3">
+          <label for="search" class="form-label fw-semibold text-secondary small">Search Title</label>
+          <input type="text" class="form-control  border-0 py-2.5 small" id="search" name="search" value="<%= filters.search || '' %>" placeholder="e.g. Tree...">
+        </div>
+        
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-success w-100 py-2.5 rounded-pill  shadow-sm"><i class="bi bi-funnel"></i> Filter</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Challenges Grid -->
+    <div class="row g-4">
+      <% if (challenges.length === 0) { %>
+        <div class="col-12 text-center py-5">
+          <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px;">
+            <i class="bi bi-tree fs-2"></i>
+          </div>
+          <h3 class="h5 fw-bold text-secondary">No Challenges Available</h3>
+          <p class="text-secondary-theme small">No eco challenges matched your search filters at this time.</p>
+        </div>
+      <% } else { %>
+        <% challenges.forEach(c => { %>
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4  overflow-hidden d-flex flex-column card-hover-transform position-relative">
+              
+              <!-- Cover Image or default -->
+              <% if (c.coverImage) { %>
+                <div class="challenge-cover-wrapper" style="height: 160px; overflow: hidden;">
+                  <img src="<%= c.coverImage %>" class="w-100 h-100" style="object-fit: cover;" alt="<%= c.title %>">
+                </div>
+              <% } else { %>
+                <div class="bg-success bg-gradient  p-4 text-center d-flex align-items-center justify-content-center" style="height: 140px;">
+                  <i class="bi bi-globe-americas display-4 opacity-50"></i>
+                </div>
+              <% } %>
+
+              <!-- Submission status absolute badge -->
+              <% if (c.studentSubmission) { %>
+                <div class="position-absolute top-0 end-0 mt-3 me-3">
+                  <% if (c.studentSubmission.status === 'accepted') { %>
+                    <span class="badge bg-info  px-2.5 py-1.5 rounded-pill fw-bold"><i class="bi bi-check2"></i> Accepted</span>
+                  <% } else if (c.studentSubmission.status === 'draft') { %>
+                    <span class="badge bg-secondary  px-2.5 py-1.5 rounded-pill fw-bold"><i class="bi bi-pencil"></i> Draft</span>
+                  <% } else if (c.studentSubmission.status === 'pending') { %>
+                    <span class="badge bg-warning text-warning-emphasis px-2.5 py-1.5 rounded-pill fw-bold"><i class="bi bi-hourglass-split"></i> Reviewing</span>
+                  <% } else if (c.studentSubmission.status === 'approved') { %>
+                    <span class="badge bg-success  px-2.5 py-1.5 rounded-pill fw-bold"><i class="bi bi-check-circle-fill"></i> Completed</span>
+                  <% } else if (c.studentSubmission.status === 'resubmit_requested') { %>
+                    <span class="badge bg-primary  px-2.5 py-1.5 rounded-pill fw-bold"><i class="bi bi-arrow-counterclockwise"></i> Resubmit</span>
+                  <% } else { %>
+                    <span class="badge bg-danger  px-2.5 py-1.5 rounded-pill fw-bold"><i class="bi bi-x-circle"></i> Rejected</span>
+                  <% } %>
+                </div>
+              <% } %>
+
+              <!-- Body -->
+              <div class="card-body p-4 d-flex flex-column flex-grow-1">
+                <span class="badge bg-success bg-opacity-10 text-success-emphasis align-self-start mb-2"><%= c.category %></span>
+                <h3 class="h5 fw-bold  mb-2"><%= c.title %></h3>
+                <p class="text-secondary-theme small mb-4 flex-grow-1"><%= c.description.substring(0, 110) %><%= c.description.length > 110 ? '...' : '' %></p>
+
+                <!-- Footer specs -->
+                <div class="row g-2 border-top pt-3 small text-secondary">
+                  <div class="col-6"><i class="bi bi-award text-success me-1"></i> <%= c.points %> Pts</div>
+                  <div class="col-6"><i class="bi bi-clock text-success me-1"></i> <%= c.estimatedDuration %></div>
+                  <div class="col-6"><i class="bi bi-tag text-success me-1"></i> <%= c.difficulty %></div>
+                  <div class="col-6"><i class="bi bi-calendar-check text-success me-1"></i> <%= c.deadline ? new Date(c.deadline).toLocaleDateString() : 'Open' %></div>
+                </div>
+
+                <!-- CTA -->
+                <div class="mt-4 pt-2">
+                  <% if (c.studentSubmission) { %>
+                    <% if (['accepted', 'draft', 'resubmit_requested'].includes(c.studentSubmission.status)) { %>
+                      <a href="/student/challenge/submit/<%= c.challengeId %>" class="btn btn-outline-success w-100 py-2 rounded-pill fw-bold">
+                        <i class="bi bi-upload"></i> Upload Evidence
+                      </a>
+                    <% } else { %>
+                      <a href="/student/challenge/submission-details/<%= c.studentSubmission.submissionId %>" class="btn btn-outline-secondary w-100 py-2 rounded-pill fw-bold">
+                        <i class="bi bi-file-earmark-bar-graph"></i> View Submission
+                      </a>
+                    <% } %>
+                  <% } else { %>
+                    <a href="/student/challenge/details/<%= c.challengeId %>" class="btn btn-success w-100 py-2 rounded-pill fw-bold  shadow-sm">
+                      Inspect Activity
+                    </a>
+                  <% } %>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

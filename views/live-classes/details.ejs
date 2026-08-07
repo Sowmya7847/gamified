@@ -1,0 +1,164 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="d-flex">
+  <% if (userDoc.role === 'student') { %>
+    <%- include('../partials/student-sidebar') %>
+  <% } else if (userDoc.role === 'teacher') { %>
+    <%- include('../partials/teacher-sidebar') %>
+  <% } else if (userDoc.role === 'admin') { %>
+    <%- include('../partials/admin-sidebar') %>
+  <% } %>
+
+  <main class="flex-grow-1 p-4 ">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <a href="/live-classes" class="btn btn-sm btn-outline-secondary mb-2"><i class="bi bi-arrow-left"></i> Back</a>
+        <h2><%= liveClass.title %></h2>
+        <p class="text-secondary-theme"><%= liveClass.subject %> | Grade <%= liveClass.grade %> | By <%= liveClass.teacherName %></p>
+      </div>
+      <div>
+        <% if (liveClass.status === 'scheduled') { %>
+          <span class="badge bg-info fs-6 p-2">Scheduled</span>
+        <% } else if (liveClass.status === 'live') { %>
+          <span class="badge bg-danger fs-6 p-2 blink">LIVE NOW</span>
+        <% } else { %>
+          <span class="badge bg-secondary fs-6 p-2">Ended</span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Main Content Area -->
+      <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body p-0">
+            <% if (liveClass.status === 'scheduled') { %>
+              <div class="d-flex flex-column justify-content-center align-items-center text-center p-5   rounded-top" style="height: 500px;">
+                <i class="bi bi-clock-history display-1 mb-3"></i>
+                <h3>Class starts at</h3>
+                <h4><%= new Date(liveClass.scheduledAt).toLocaleString() %></h4>
+                <div id="countdown" class="display-6 mt-4 fw-bold"></div>
+              </div>
+            <% } else if (liveClass.status === 'live') { %>
+              <iframe src="https://meet.jit.si/<%= liveClass.meetingId %>" allow="camera; microphone; fullscreen; display-capture" style="height: 500px; width: 100%; border: 0;" class="rounded-top"></iframe>
+            <% } else { %>
+              <div class="d-flex flex-column justify-content-center align-items-center text-center p-5 bg-secondary  rounded-top" style="height: 500px;">
+                <i class="bi bi-camera-video-off display-1 mb-3"></i>
+                <h3>Class has ended</h3>
+                <p>Ended at <%= liveClass.endedAt ? new Date(liveClass.endedAt).toLocaleString() : 'Unknown' %></p>
+              </div>
+            <% } %>
+          </div>
+          <div class="card-footer  p-3">
+            <h5>Description</h5>
+            <p class="mb-0"><%= liveClass.description || 'No description provided.' %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar / Controls Area -->
+      <div class="col-lg-4 mb-4">
+        <!-- Controls -->
+        <% if (isTeacher || userDoc.role === 'admin') { %>
+          <div class="card shadow-sm mb-4">
+            <div class="card-header ">
+              <h5 class="mb-0">Teacher Controls</h5>
+            </div>
+            <div class="card-body">
+              <% if (liveClass.status === 'scheduled') { %>
+                <form action="/live-classes/<%= liveClass.id %>/start" method="POST">
+                  <button type="submit" class="btn btn-success w-100 fw-bold"><i class="bi bi-play-circle"></i> START CLASS NOW</button>
+                </form>
+              <% } else if (liveClass.status === 'live') { %>
+                <form action="/live-classes/<%= liveClass.id %>/end" method="POST">
+                  <button type="submit" class="btn btn-danger w-100 fw-bold" onclick="return confirm('Are you sure you want to end this class?');"><i class="bi bi-stop-circle"></i> END CLASS</button>
+                </form>
+              <% } else { %>
+                <p class="text-secondary-theme mb-0">Class has ended. Actions disabled.</p>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (userDoc.role === 'student' && liveClass.status === 'live') { %>
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              <form action="/live-classes/<%= liveClass.id %>/join" method="POST" target="dummyframe">
+                <button type="submit" class="btn btn-primary w-100" id="btn-join-record">Mark Attendance</button>
+              </form>
+              <iframe name="dummyframe" id="dummyframe" style="display: none;"></iframe>
+              <script>
+                document.getElementById('btn-join-record').addEventListener('click', function() {
+                  this.innerText = 'Attendance Marked';
+                  this.classList.replace('btn-primary', 'btn-success');
+                  this.disabled = true;
+                });
+              </script>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Attendees -->
+        <div class="card shadow-sm h-100">
+          <div class="card-header ">
+            <h5 class="mb-0">Attendees (<%= attendees.length %>)</h5>
+          </div>
+          <div class="card-body p-0 overflow-auto" style="max-height: 400px;">
+            <ul class="list-group list-group-flush">
+              <% if (attendees.length === 0) { %>
+                <li class="list-group-item text-secondary-theme">No attendees yet.</li>
+              <% } else { %>
+                <% attendees.forEach(a => { %>
+                  <li class="list-group-item d-flex align-items-center">
+                    <i class="bi bi-person-circle fs-4 me-3 text-secondary"></i>
+                    <div>
+                      <strong><%= a.userName %></strong>
+                      <br><small class="text-secondary-theme">Joined at <%= new Date(a.joinedAt).toLocaleTimeString() %></small>
+                    </div>
+                  </li>
+                <% }) %>
+              <% } %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<% if (liveClass.status === 'scheduled') { %>
+  <script>
+    const scheduledTime = new Date("<%= liveClass.scheduledAt %>").getTime();
+    const countdownEl = document.getElementById('countdown');
+
+    const updateCountdown = () => {
+      const now = new Date().getTime();
+      const distance = scheduledTime - now;
+
+      if (distance < 0) {
+        countdownEl.innerHTML = "It's time! Waiting for teacher to start.";
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      countdownEl.innerHTML = 
+        (days > 0 ? days + "d " : "") + 
+        hours + "h " + minutes + "m " + seconds + "s ";
+    };
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+  </script>
+<% } %>
+
+<style>
+  .blink { animation: blinker 1.5s linear infinite; }
+  @keyframes blinker { 50% { opacity: 0; } }
+</style>
+
+<%- include('../partials/footer') %>

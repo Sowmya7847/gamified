@@ -1,0 +1,82 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-7">
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5  text-center">
+          
+          <% if (!success) { %>
+            <!-- Verification Failed -->
+            <div class="icon-placeholder bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 60px; height: 60px;">
+              <i class="bi bi-x-circle fs-2"></i>
+            </div>
+            <h1 class="h4 fw-bold text-danger mb-2">Verification Failed</h1>
+            <p class="text-secondary small mb-0"><%= error %></p>
+          
+          <% } else { %>
+            <!-- Verification Succeeded -->
+            <% if (certificate.status === 'revoked') { %>
+              <div class="icon-placeholder bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 60px; height: 60px;">
+                <i class="bi bi-shield-x fs-2"></i>
+              </div>
+              
+              <div class="alert alert-danger rounded-4 p-3 mb-4 text-start" role="alert">
+                <h4 class="h6 fw-bold alert-heading mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Certificate Revoked</h4>
+                <p class="small mb-0">This certificate is no longer valid. It was officially revoked on <%= new Date(certificate.revokedAt).toLocaleDateString() %>. Reason: <%= certificate.revocationReason %></p>
+              </div>
+
+            <% } else { %>
+              <div class="icon-placeholder bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 60px; height: 60px;">
+                <i class="bi bi-patch-check fs-2"></i>
+              </div>
+              <h1 class="h4 fw-bold text-success-emphasis mb-2">Certificate Verified</h1>
+              <p class="text-secondary small mb-4">This digital credential is officially verified and registered in the system database.</p>
+            <% } %>
+
+            <!-- Certificate Roster Summary -->
+            <div class="card border-0  rounded-4 p-4 text-start small mb-4">
+              <div class="row g-3">
+                <div class="col-6">
+                  <span class="text-secondary-theme d-block">Student Recipient</span>
+                  <strong class=""><%= certificate.userName %></strong>
+                </div>
+                <div class="col-6">
+                  <span class="text-secondary-theme d-block">Certificate Number</span>
+                  <strong class=""><%= certificate.certificateNumber %></strong>
+                </div>
+                <div class="col-6">
+                  <span class="text-secondary-theme d-block">Title of Award</span>
+                  <strong class=""><%= certificate.title %></strong>
+                </div>
+                <div class="col-6">
+                  <span class="text-secondary-theme d-block">Issue Date</span>
+                  <strong class=""><%= new Date(certificate.issueDate).toLocaleDateString() %></strong>
+                </div>
+                <div class="col-12">
+                  <span class="text-secondary-theme d-block">Issuer Credentials</span>
+                  <strong class=""><%= certificate.issuer %></strong>
+                </div>
+              </div>
+            </div>
+
+            <% if (certificate.status !== 'revoked') { %>
+              <div class="d-grid gap-2">
+                <a href="<%= certificate.pdfUrl %>" target="_blank" class="btn btn-success  py-2.5 rounded-pill shadow-sm fw-bold"><i class="bi bi-file-earmark-pdf"></i> Download PDF Document</a>
+              </div>
+            <% } %>
+
+          <% } %>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

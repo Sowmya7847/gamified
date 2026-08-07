@@ -1,0 +1,252 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-lg-2 col-md-3">
+      <%- include('../partials/admin-sidebar') %>
+    </div>
+    
+    <div class="col-lg-10 col-md-9">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>User Management</h2>
+        <div>
+          <button id="exportCsvBtn" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-download"></i> Export CSV
+          </button>
+          <a href="/admin/users/add" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Add User
+          </a>
+        </div>
+      </div>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <%= success %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% } %>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <%= error %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% } %>
+
+      <!-- Filters -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <ul class="nav nav-pills" id="roleTabs">
+                <li class="nav-item">
+                  <a class="nav-link active" href="#" data-role="all">All</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#" data-role="student">Students</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#" data-role="teacher">Teachers</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#" data-role="admin">Admins</a>
+                </li>
+              </ul>
+            </div>
+            <div class="col-md-3">
+              <select class="form-select" id="statusFilter">
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="suspended">Suspended</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <input type="text" id="searchInput" class="form-control" placeholder="Search users...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" id="usersTable">
+            <thead class="table-light">
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Registration Date</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (users && users.length > 0) { %>
+                <% users.forEach(user => { %>
+                  <tr class="user-row" 
+                      data-role="<%= user.role || 'student' %>" 
+                      data-status="<%= user.status || 'active' %>"
+                      data-name="<%= (user.fullName || '').toLowerCase() %>"
+                      data-email="<%= (user.email || '').toLowerCase() %>">
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <img src="<%= user.photoURL || '/images/default-avatar.png' %>" alt="<%= user.fullName || 'User' %>" class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
+                        <div>
+                          <div class="fw-bold"><%= user.fullName || 'No Name' %></div>
+                          <div class="text-secondary-theme small"><%= user.email %></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <% if (user.role === 'admin') { %>
+                        <span class="badge bg-warning "><i class="bi bi-shield-lock"></i> Admin</span>
+                      <% } else if (user.role === 'teacher') { %>
+                        <span class="badge bg-purple" style="background-color: var(--bs-purple);"><i class="bi bi-easel"></i> Teacher</span>
+                      <% } else { %>
+                        <span class="badge bg-primary"><i class="bi bi-mortarboard"></i> Student</span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <% const status = user.status || 'active'; %>
+                      <% if (status === 'active') { %>
+                        <span class="badge bg-success">Active</span>
+                      <% } else if (status === 'pending') { %>
+                        <span class="badge bg-warning ">Pending</span>
+                      <% } else if (status === 'suspended') { %>
+                        <span class="badge bg-danger">Suspended</span>
+                      <% } else if (status === 'rejected') { %>
+                        <span class="badge bg-danger">Rejected</span>
+                      <% } else { %>
+                        <span class="badge bg-secondary"><%= status %></span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <% if (user.createdAt) { %>
+                        <%= new Date(user.createdAt).toLocaleDateString() %>
+                      <% } else { %>
+                        N/A
+                      <% } %>
+                    </td>
+                    <td class="text-end">
+                      <div class="btn-group" role="group">
+                        <% if (user.role === 'teacher' && status === 'pending') { %>
+                          <form action="/admin/approve-teacher/<%= user.uid %>" method="POST" class="d-inline">
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn btn-sm btn-success me-1" title="Approve">
+                              <i class="bi bi-check-lg"></i>
+                            </button>
+                          </form>
+                          <form action="/admin/approve-teacher/<%= user.uid %>" method="POST" class="d-inline">
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn btn-sm btn-danger me-1" title="Reject">
+                              <i class="bi bi-x-lg"></i>
+                            </button>
+                          </form>
+                        <% } %>
+
+                        <% if (user.role === 'teacher' && status === 'active') { %>
+                          <form action="/admin/approve-teacher/<%= user.uid %>" method="POST" class="d-inline">
+                            <input type="hidden" name="action" value="suspend">
+                            <button type="submit" class="btn btn-sm btn-warning me-1" title="Suspend" onclick="return confirm('Are you sure you want to suspend this teacher?');">
+                              <i class="bi bi-pause-circle"></i>
+                            </button>
+                          </form>
+                        <% } %>
+
+                        <form action="/admin/delete-user/<%= user.uid %>" method="POST" class="d-inline ms-1">
+                          <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete User" onclick="return confirm('Are you sure you want to delete <%= user.fullName %>? This cannot be undone.');">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr>
+                  <td colspan="5" class="text-center py-4">No users found.</td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const roleTabs = document.querySelectorAll('#roleTabs .nav-link');
+  const statusFilter = document.getElementById('statusFilter');
+  const searchInput = document.getElementById('searchInput');
+  const userRows = document.querySelectorAll('.user-row');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+
+  function filterUsers() {
+    const activeRoleTab = document.querySelector('#roleTabs .nav-link.active');
+    const role = activeRoleTab ? activeRoleTab.dataset.role : 'all';
+    const status = statusFilter.value;
+    const searchTerm = searchInput.value.toLowerCase().trim();
+
+    userRows.forEach(row => {
+      const rowRole = row.dataset.role;
+      const rowStatus = row.dataset.status;
+      const rowName = row.dataset.name;
+      const rowEmail = row.dataset.email;
+
+      const matchesRole = role === 'all' || rowRole === role;
+      const matchesStatus = status === 'all' || rowStatus === status;
+      const matchesSearch = rowName.includes(searchTerm) || rowEmail.includes(searchTerm);
+
+      if (matchesRole && matchesStatus && matchesSearch) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  roleTabs.forEach(tab => {
+    tab.addEventListener('click', function(e) {
+      e.preventDefault();
+      roleTabs.forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      filterUsers();
+    });
+  });
+
+  statusFilter.addEventListener('change', filterUsers);
+  searchInput.addEventListener('input', filterUsers);
+  
+  // CSV Export
+  exportCsvBtn.addEventListener('click', function() {
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Name,Email,Role,Status\n";
+    
+    userRows.forEach(row => {
+      if (row.style.display !== 'none') {
+        const name = row.dataset.name;
+        const email = row.dataset.email;
+        const role = row.dataset.role;
+        const status = row.dataset.status;
+        csvContent += `"${name}","${email}","${role}","${status}"\n`;
+      }
+    });
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "users_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

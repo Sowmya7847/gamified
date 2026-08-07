@@ -1,0 +1,48 @@
+<%
+  // Reusable Avatar Component
+  // Props:
+  // - user: The user object (must contain avatar, profileImage, or photoURL)
+  // - size: 'xs', 'sm', 'md', 'lg', 'xl'
+  // - classes: Additional CSS classes
+  
+  let imageUrl = '/images/default-avatar.png'; // Fallback
+  
+  if (user) {
+    if (user.avatar && user.avatar.imageUrl) {
+      imageUrl = user.avatar.imageUrl;
+    } else if (user.profileImage) {
+      imageUrl = user.profileImage;
+    } else if (user.photoURL) {
+      imageUrl = user.photoURL;
+    } else if (user.avatarUrl) {
+      imageUrl = user.avatarUrl;
+    } else {
+       // Fallback to generating a deterministic preset if missing
+       let hash = 0;
+       const uid = user.uid || user.id || 'default';
+       for (let i = 0; i < uid.length; i++) {
+         hash = uid.charCodeAt(i) + ((hash << 5) - hash);
+       }
+       const presetIndex = Math.abs(hash) % 18; // 18 is the number of presets we have
+       // Just hardcode a few styles for fallback
+       const fallbackStyles = ['lorelei', 'micah', 'notionists'];
+       const fallbackColors = ['b6e3f4', 'c0aede', 'ffd5dc', 'd1d4f9', 'ffdfbf', 'f4dce8'];
+       const s = fallbackStyles[presetIndex % fallbackStyles.length];
+       const c = fallbackColors[presetIndex % fallbackColors.length];
+       imageUrl = `https://api.dicebear.com/9.x/${s}/svg?seed=${uid}&backgroundColor=${c}`;
+    }
+  }
+
+  // Size mappings
+  const sizeMap = {
+    'xs': '24px',
+    'sm': '36px',
+    'md': '48px',
+    'lg': '80px',
+    'xl': '120px'
+  };
+  const imgSize = sizeMap[size || 'md'] || '48px';
+  const customClasses = classes || '';
+  const altText = (user && user.fullName) ? `${user.fullName}'s avatar` : 'User avatar';
+%>
+<img src="<%= imageUrl %>" alt="<%= altText %>" class="rounded-circle object-fit-cover <%= customClasses %>" style="width: <%= imgSize %>; height: <%= imgSize %>; flex-shrink: 0;" data-user-avatar="<%= user ? (user.uid || user.id) : '' %>" loading="lazy" onerror="this.onerror=null; this.src='https://api.dicebear.com/9.x/initials/svg?seed=<%= (user && user.fullName) ? encodeURIComponent(user.fullName) : 'U' %>&backgroundColor=0d6efd';">

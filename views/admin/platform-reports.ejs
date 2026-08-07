@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row g-4">
+      <!-- Admin Sidebar -->
+      <%- include('../partials/admin-sidebar') %>
+
+      <!-- Platform wide audits -->
+      <div class="col-lg-9">
+        
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+          <div>
+            <h1 class="h3 fw-bold text-success-emphasis mb-1">Platform System Audits</h1>
+            <p class="text-secondary small mb-0">System performance analytics, issued certification counts, and account registration registries.</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Total stats -->
+          <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4  text-center">
+              <span class="text-secondary small d-block mb-1">Users Monitored</span>
+              <strong class="h2 fw-bold text-danger"><%= stats.totalUsers %></strong>
+              <span class="text-secondary-theme small d-block mt-2">Active Profiles</span>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4  text-center">
+              <span class="text-secondary small d-block mb-1">Certificates Generated</span>
+              <strong class="h2 fw-bold text-danger"><%= stats.certsCount %></strong>
+              <span class="text-secondary-theme small d-block mt-2">Verified E-Awards</span>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4  text-center">
+              <span class="text-secondary small d-block mb-1">System Health Status</span>
+              <strong class="h2 fw-bold text-success">Healthy</strong>
+              <span class="text-secondary-theme small d-block mt-2">Firebase DB & Storage Ok</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,103 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+    <div class="row g-4">
+      <%- include('../partials/teacher-sidebar') %>
+
+      <div class="col-lg-9">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <a href="/homework/manage" class="btn btn-outline-secondary rounded-pill btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back
+          </a>
+          <div>
+            <h2 class="h4 fw-bold  mb-0">Submissions: <%= assignment.title %></h2>
+            <span class="text-secondary-theme small">Due: <%= assignment.dueDate ? new Date(assignment.dueDate._seconds ? assignment.dueDate._seconds * 1000 : assignment.dueDate).toLocaleString() : 'No deadline' %> &bull; Max: <%= assignment.maxMarks %> marks</span>
+          </div>
+        </div>
+
+        <% if (success) { %>
+          <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+            <i class="bi bi-check-circle me-2"></i><%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% } %>
+        <% if (error) { %>
+          <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i><%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% } %>
+
+        <% if (submissions.length === 0) { %>
+          <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="bi bi-inbox display-4 text-secondary-theme mb-3"></i>
+            <h5 class="text-secondary-theme">No Submissions Yet</h5>
+            <p class="text-secondary-theme small">Students haven't submitted this assignment yet.</p>
+          </div>
+        <% } else { %>
+          <div class="row g-3">
+            <% submissions.forEach(sub => { %>
+              <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 p-4 ">
+                  <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                      <h6 class="fw-bold mb-1"><%= sub.studentName || sub.studentId %></h6>
+                      <div class="d-flex gap-2 small">
+                        <span class="text-secondary-theme"><i class="bi bi-clock me-1"></i><%= new Date(sub.submittedAt._seconds ? sub.submittedAt._seconds * 1000 : sub.submittedAt).toLocaleString() %></span>
+                        <% if (sub.isLate) { %><span class="badge bg-danger  rounded-pill">Late</span><% } %>
+                        <span class="badge <%= sub.status === 'graded' ? 'bg-success' : 'bg-warning ' %> rounded-pill"><%= sub.status === 'graded' ? 'Graded' : 'Pending Review' %></span>
+                      </div>
+                    </div>
+                    <% if (sub.status === 'graded') { %>
+                      <span class="h5 fw-bold text-success mb-0"><%= sub.marks %>/<%= assignment.maxMarks %></span>
+                    <% } %>
+                  </div>
+
+                  <% if (sub.note) { %>
+                    <p class="text-secondary small mb-3 p-2  rounded-3"><i class="bi bi-quote me-1"></i><%= sub.note %></p>
+                  <% } %>
+                  
+                  <% if (sub.fileUrl) { %>
+                    <a href="<%= sub.fileUrl %>" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill mb-3">
+                      <i class="bi bi-download me-1"></i>Download: <%= sub.fileName || 'Submission File' %>
+                    </a>
+                  <% } %>
+
+                  <% if (sub.feedback) { %>
+                    <div class="alert alert-info py-2 px-3 small rounded-3 mb-3">
+                      <strong>Feedback:</strong> <%= sub.feedback %>
+                    </div>
+                  <% } %>
+
+                  <!-- Grade Form -->
+                  <form method="POST" action="/homework/grade/<%= sub.id %>" class="border-top pt-3">
+                    <input type="hidden" name="assignmentId" value="<%= assignment.id %>">
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Marks (out of <%= assignment.maxMarks %>)</label>
+                        <input type="number" name="marks" class="form-control form-control-sm rounded-3" value="<%= sub.marks || '' %>" min="0" max="<%= assignment.maxMarks %>">
+                      </div>
+                      <div class="col-md-7">
+                        <label class="form-label small fw-semibold mb-1">Feedback to Student</label>
+                        <input type="text" name="feedback" class="form-control form-control-sm rounded-3" value="<%= sub.feedback || '' %>" placeholder="Write feedback...">
+                      </div>
+                      <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100 rounded-pill">
+                          <i class="bi bi-check2"></i> Grade
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

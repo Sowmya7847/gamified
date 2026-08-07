@@ -1,0 +1,64 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Header Actions -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <h1 class="display-6 fw-bold text-success-emphasis mb-1">My Progress Details</h1>
+        <p class="text-secondary mb-0">Detailed view of your current leveling boundaries and unlock summaries.</p>
+      </div>
+      <div>
+        <a href="/student/xp-dashboard" class="btn btn-success rounded-pill px-4  shadow-sm hover-translate">
+          Progression Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Levels detail cards -->
+    <div class="row g-4">
+      
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4  h-100">
+          <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">Current Level Specifications</h3>
+          
+          <div class="p-3  rounded-4 border mb-4 text-center">
+            <span class="badge bg-<%= lvlDetails.badgeColor %>  px-3 py-1.5 rounded-pill mb-2">Level <%= progress.level %></span>
+            <h4 class="h4 fw-bold  mb-1"><%= lvlDetails.title %></h4>
+            <p class="text-secondary-theme small mb-0"><%= lvlDetails.rewardDescription %></p>
+          </div>
+
+          <div class="small">
+            <p class="mb-2"><strong>Minimum XP Required:</strong> <%= lvlDetails.minXp %> XP</p>
+            <p class="mb-2"><strong>Maximum XP Cap:</strong> <%= lvlDetails.maxXp %> XP</p>
+            <p class="mb-0"><strong>My Total XP Score:</strong> <span class="text-success fw-bold"><%= progress.totalXp %> XP</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4  h-100">
+          <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">Next Level Milestones</h3>
+          
+          <div class="p-3  rounded-4 border mb-4 text-center">
+            <span class="badge bg-<%= nextLvlDetails.badgeColor %>  px-3 py-1.5 rounded-pill mb-2">Level <%= progress.level + 1 %></span>
+            <h4 class="h4 fw-bold  mb-1"><%= nextLvlDetails.title %></h4>
+            <p class="text-secondary-theme small mb-0"><%= nextLvlDetails.rewardDescription %></p>
+          </div>
+
+          <div class="small">
+            <p class="mb-2"><strong>Minimum XP Required:</strong> <%= nextLvlDetails.minXp %> XP</p>
+            <p class="mb-2"><strong>Maximum XP Cap:</strong> <%= nextLvlDetails.maxXp %> XP</p>
+            <p class="mb-0"><strong>XP Needed to Unlock:</strong> <span class="text-warning fw-bold"><%= nextLvlDetails.minXp - progress.totalXp %> XP</span></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

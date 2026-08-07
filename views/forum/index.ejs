@@ -1,0 +1,189 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <!-- Toast Alerts -->
+    <% if (typeof success !== "undefined" && success) { %>
+      <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+    <% if (typeof error !== "undefined" && error) { %>
+      <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+
+    <div class="row g-4">
+      <!-- Role specific sidebar inclusion -->
+      <% if (userDoc.role === 'student') { %>
+        <%- include('../partials/student-sidebar') %>
+      <% } else if (userDoc.role === 'teacher') { %>
+        <%- include('../partials/teacher-sidebar') %>
+      <% } else { %>
+        <%- include('../partials/admin-sidebar') %>
+      <% } %>
+
+      <!-- Forum Workspace -->
+      <div class="col-lg-9">
+        
+        <!-- Header Actions -->
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+          <div>
+            <h1 class="h3 fw-bold text-success-emphasis mb-1"><i class="bi bi-chat-square-text text-success"></i> Academic Discussion Board</h1>
+            <p class="text-secondary small mb-0">Ask doubts, share local activities, and collaborate with peers.</p>
+          </div>
+          <a href="/forum/create" class="btn btn-success  rounded-pill px-4 shadow-sm fw-bold"><i class="bi bi-plus-lg"></i> Start Discussion</a>
+        </div>
+
+        <!-- Search and Filters row -->
+        <div class="card border-0 shadow-sm rounded-4 p-3  mb-4">
+          <form action="/forum" method="GET" class="row g-2">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 pe-0"><i class="bi bi-search text-secondary-theme"></i></span>
+                <input type="text" class="form-control bg-transparent border-0 small px-2" name="search" value="<%= search %>" placeholder="Search keywords, posts, authors...">
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <select class="form-select bg-transparent border-0 small" name="category" onchange="this.form.submit();">
+                <option value="">All Categories</option>
+                <option value="General" <%= category === 'General' ? 'selected' : '' %>>General</option>
+                <option value="Help" <%= category === 'Help' ? 'selected' : '' %>>Help</option>
+                <option value="EcoActivities" <%= category === 'EcoActivities' ? 'selected' : '' %>>EcoActivities</option>
+                <option value="Announcements" <%= category === 'Announcements' ? 'selected' : '' %>>Announcements</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <select class="form-select bg-transparent border-0 small" name="sort" onchange="this.form.submit();">
+                <option value="createdAt" <%= sort === 'createdAt' ? 'selected' : '' %>>Latest Discussions</option>
+                <option value="likes" <%= sort === 'likes' ? 'selected' : '' %>>Most Liked</option>
+                <option value="views" <%= sort === 'views' ? 'selected' : '' %>>Most Viewed</option>
+                <option value="trending" <%= sort === 'trending' ? 'selected' : '' %>>Trending</option>
+              </select>
+            </div>
+
+            <div class="col-md-1 text-end">
+              <button type="submit" class="btn btn-light rounded-circle btn-sm p-2"><i class="bi bi-arrow-right"></i></button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tag Filters indicator -->
+        <% if (tag) { %>
+          <div class="mb-3 d-flex align-items-center gap-2">
+            <span class="text-secondary small">Filtered by tag:</span>
+            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1.5 fs-7"><%= tag %> <a href="/forum" class="text-success ms-1.5"><i class="bi bi-x-lg"></i></a></span>
+          </div>
+        <% } %>
+
+        <!-- Posts List -->
+        <div class="d-grid gap-3">
+          <% if (posts.length === 0) { %>
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center ">
+              <div class="icon-placeholder text-success bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 50px; height: 50px;">
+                <i class="bi bi-chat-left-dots fs-4"></i>
+              </div>
+              <h3 class="h6 fw-bold  mb-1">No discussions found</h3>
+              <p class="text-secondary-theme small">Be the first to start a conversation on this topic!</p>
+            </div>
+          <% } else { %>
+            <% posts.forEach(post => { %>
+              <div class="card border-0 shadow-sm rounded-4 p-4  position-relative hover-lift transition-all">
+                <!-- Pin / Feature Markers -->
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <% if (post.isPinned) { %>
+                    <span class="badge bg-danger rounded-pill"><i class="bi bi-pin-angle-fill me-1"></i> Pinned</span>
+                  <% } %>
+                  <% if (post.isFeatured) { %>
+                    <span class="badge bg-warning  rounded-pill"><i class="bi bi-star-fill me-1"></i> Featured</span>
+                  <% } %>
+                  <span class="badge  text-secondary rounded-pill"><%= post.category %></span>
+                </div>
+
+                <h3 class="h5 fw-bold mb-2">
+                  <a href="/forum/<%= post.postId %>" class=" text-decoration-none hover-text-success"><%= post.title %></a>
+                </h3>
+
+                <!-- Author line -->
+                <div class="d-flex align-items-center gap-2 mb-3 text-secondary small flex-wrap">
+                  <span class="fw-semibold "><%= post.authorName %></span>
+                  <span class="badge rounded-pill bg-success bg-opacity-10 text-success btn-xs"><%= post.authorRole %></span>
+                  <span class="text-secondary-theme">• <%= new Date(post.createdAt).toLocaleDateString() %></span>
+                </div>
+
+                <!-- Tags list -->
+                <% if (post.tags && post.tags.length > 0) { %>
+                  <div class="d-flex flex-wrap gap-1.5 mb-3">
+                    <% post.tags.forEach(t => { %>
+                      <a href="/forum?tag=<%= t %>" class="btn btn-light btn-xs rounded-pill px-2.5 text-secondary border">#<%= t %></a>
+                    <% }) %>
+                  </div>
+                <% } %>
+
+                <!-- Stats summary footer -->
+                <div class="border-top pt-3 d-flex align-items-center justify-content-between text-secondary small flex-wrap gap-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <span><i class="bi bi-eye"></i> <%= post.views %> views</span>
+                    <span><i class="bi bi-heart"></i> <%= post.likes %> likes</span>
+                    <span><i class="bi bi-chat-right"></i> <%= post.comments %> comments</span>
+                  </div>
+
+                  <div class="d-flex gap-2">
+                    <button onclick="toggleBookmark(this, '<%= post.postId %>');" class="btn btn-link text-secondary p-0"><i class="bi <%= bookmarkedIds.includes(post.postId) ? 'bi-bookmark-fill text-success' : 'bi-bookmark' %>"></i></button>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+
+        <!-- Pagination Footer -->
+        <% if (totalPages > 1) { %>
+          <nav class="mt-4">
+            <ul class="pagination pagination-sm justify-content-center">
+              <% for (let i = 1; i <= totalPages; i++) { %>
+                <li class="page-item <%= currentPage === i ? 'active' : '' %>">
+                  <a class="page-link" href="/forum?page=<%= i %>&category=<%= category %>&sort=<%= sort %>&search=<%= search %>"><%= i %></a>
+                </li>
+              <% } %>
+            </ul>
+          </nav>
+        <% } %>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  async function toggleBookmark(btn, postId) {
+    try {
+      const res = await fetch('/forum/bookmark', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        const icon = btn.querySelector('i');
+        if (data.bookmarked) {
+          icon.className = 'bi bi-bookmark-fill text-success';
+        } else {
+          icon.className = 'bi bi-bookmark';
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

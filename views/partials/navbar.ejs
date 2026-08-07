@@ -1,0 +1,147 @@
+<nav class="navbar navbar-expand-lg lms-navbar sticky-top" id="mainNavbar">
+  <div class="container-fluid px-4 py-2">
+    
+    <!-- Mobile Hamburger & Brand -->
+    <div class="d-flex align-items-center">
+      <% if (typeof userDoc !== 'undefined' && userDoc) { %>
+      <button class="btn btn-link text-decoration-none d-md-none me-2 p-0 text-body" type="button" id="sidebarToggle" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-3"></i>
+      </button>
+      <% } %>
+      <a class="navbar-brand d-flex align-items-center" href="/">
+        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2 shadow-sm" style="width: 40px; height: 40px;">
+          <i class="bi bi-book-half fs-5 text-white"></i>
+        </div>
+        <span class="fw-bold fs-4 text-gradient">NCERT LMS</span>
+      </a>
+    </div>
+
+    <!-- Center Search Bar (Desktop) -->
+    <div class="d-none d-md-flex mx-auto position-relative" style="width: 450px;">
+      <div class="input-group">
+        <span class="input-group-text bg-transparent border-end-0 border-secondary-subtle rounded-start-pill ps-4">
+          <i class="bi bi-search text-secondary-theme"></i>
+        </span>
+        <input type="text" class="form-control search-bar border-start-0 rounded-end-pill py-2 shadow-none" placeholder="Search courses, topics, teachers..." style="background-color: var(--surface);">
+      </div>
+    </div>
+
+    <!-- Right Navigation -->
+    <div class="d-flex align-items-center gap-2 gap-md-3">
+
+      <!-- Theme Toggle Button -->
+      <button
+        class="btn btn-icon rounded-circle p-2 shadow-sm d-flex align-items-center justify-content-center"
+        id="themeToggleBtn"
+        onclick="toggleTheme()"
+        aria-label="Toggle Theme"
+        style="width: 40px; height: 40px; background: var(--surface); border: 1px solid var(--border);"
+        title="Toggle Light/Dark Mode"
+      >
+        <i data-lucide="sun" style="width: 18px; height: 18px; color: var(--text-secondary);"></i>
+      </button>
+
+      <% if (typeof userDoc !== 'undefined' && userDoc) { %>
+
+        <!-- Notification Bell -->
+        <div class="position-relative">
+          <a
+            href="/notifications"
+            class="btn btn-icon rounded-circle p-2 shadow-sm d-flex align-items-center justify-content-center"
+            id="notificationBtn"
+            aria-label="Notifications"
+            style="width: 40px; height: 40px; background: var(--surface); border: 1px solid var(--border);"
+          >
+            <i data-lucide="bell" style="width: 18px; height: 18px; color: var(--text-secondary);"></i>
+            <% if (typeof unreadNotifications !== 'undefined' && unreadNotifications > 0) { %>
+              <span
+                id="notificationCount"
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2"
+                style="font-size: 0.62em; border-color: var(--surface) !important; min-width: 18px; min-height: 18px; display: inline-flex; align-items: center; justify-content: center;"
+              >
+                <%= unreadNotifications %>
+                <span class="visually-hidden">unread notifications</span>
+              </span>
+            <% } else { %>
+              <span
+                id="notificationCount"
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2"
+                style="font-size: 0.62em; border-color: var(--surface) !important; min-width: 18px; min-height: 18px; display: none; align-items: center; justify-content: center;"
+              >0</span>
+            <% } %>
+          </a>
+        </div>
+
+        <!-- User Dropdown -->
+        <div class="dropdown">
+          <a
+            class="d-flex align-items-center text-decoration-none dropdown-toggle rounded-pill p-1 pe-3 shadow-sm"
+            href="#"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            style="background: var(--surface); border: 1px solid var(--border); transition: all 0.2s;"
+          >
+            <%- include('./components/avatar', { user: userDoc, size: 'sm', classes: 'border border-2 shadow-sm' }) %>
+            <div class="d-none d-lg-block ms-2 text-start">
+              <div class="fw-bold lh-1 mb-1" style="font-size: 0.9rem; color: var(--text-primary);"><%= userDoc.fullName || userDoc.email %></div>
+              <span class="badge bg-primary-subtle text-primary rounded-pill fw-medium" style="font-size: 0.7rem;"><%= userDoc.role %></span>
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2 rounded-4 py-2" style="background: var(--surface); border: 1px solid var(--border) !important; min-width: 200px;">
+            <li>
+              <a class="dropdown-item py-2 px-4 d-flex align-items-center gap-2" href="/dashboard">
+                <i data-lucide="layout-dashboard" style="width: 16px; height: 16px;" class="text-primary"></i>
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item py-2 px-4 d-flex align-items-center gap-2" href="/profile">
+                <i data-lucide="user" style="width: 16px; height: 16px;" class="text-primary"></i>
+                Profile
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item py-2 px-4 d-flex align-items-center gap-2" href="/settings">
+                <i data-lucide="settings" style="width: 16px; height: 16px;" class="text-primary"></i>
+                Settings
+              </a>
+            </li>
+            <li><hr class="dropdown-divider mx-3 my-1"></li>
+            <li>
+              <!-- LOGOUT: POST form — never use a plain <a href="/logout"> -->
+              <form method="POST" action="/auth/logout" class="d-block">
+                <button
+                  type="submit"
+                  class="dropdown-item py-2 px-4 d-flex align-items-center gap-2 text-danger w-100 border-0 bg-transparent"
+                  id="logoutBtn"
+                >
+                  <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>
+                  Logout
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+
+      <% } else { %>
+        <!-- Auth Buttons (logged out) -->
+        <a href="/login" class="btn btn-outline-primary fw-semibold px-4 rounded-pill">Log In</a>
+        <a href="/register" class="btn btn-primary fw-semibold px-4 rounded-pill shadow-sm">Sign Up Free</a>
+      <% } %>
+    </div>
+  </div>
+</nav>
+
+<script>
+  // Sidebar toggle for mobile
+  document.addEventListener('DOMContentLoaded', function () {
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    if (sidebarToggle) {
+      sidebarToggle.addEventListener('click', function () {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) sidebar.classList.toggle('show');
+      });
+    }
+  });
+</script>

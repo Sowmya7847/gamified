@@ -1,0 +1,326 @@
+<%- include('./partials/header') %>
+
+<!-- Minimal Navbar for Testing Player (No side links to avoid exit clicks) -->
+<nav class="navbar navbar-light  border-bottom shadow-sm py-3 mb-4">
+  <div class="container">
+    <span class="navbar-brand d-flex align-items-center gap-2">
+      <div class="logo-icon bg-success bg-gradient  rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+        <i class="bi bi-leaf-fill"></i>
+      </div>
+      <span class="fw-bold text-success-emphasis" style="font-size: 1.1rem;">NCERT LMS Player</span>
+    </span>
+    <span class="badge  text-secondary border px-3 py-2 rounded-pill fw-semibold">
+      Attempt #<%= attempt.attemptNumber %>
+    </span>
+  </div>
+</nav>
+
+<main class="flex-shrink-0 mb-5">
+  <div class="container">
+
+    <div class="row g-4">
+      
+      <!-- LEFT PANEL: Active Question Slide -->
+      <div class="col-lg-8">
+        <form action="/student/test/submit/<%= test.testId %>" method="POST" id="testPlayerForm">
+          <input type="hidden" name="attemptId" value="<%= attempt.attemptId %>">
+          
+          <!-- Progress Info -->
+          <div class="card border-0 shadow-sm rounded-4 p-4  mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="fw-bold text-success-emphasis">Overall Progress</span>
+              <span class="small text-secondary-theme fw-semibold" id="progressText">0 / <%= questions.length %> Answered</span>
+            </div>
+            <div class="progress rounded-pill" style="height: 8px;">
+              <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" id="progressBar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+          </div>
+
+          <!-- Slide Container -->
+          <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5  mb-4" style="min-height: 380px;">
+            <% questions.forEach((q, index) => { %>
+              <div class="question-slide d-none" id="qSlide<%= index %>" data-q-id="<%= q.questionId %>" data-q-type="<%= q.type %>">
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                  <span class="badge  text-success-emphasis border fw-semibold">Question <%= index + 1 %> of <%= questions.length %></span>
+                  <span class="badge bg-success bg-opacity-10 text-success fw-semibold"><%= q.marks %> Points</span>
+                </div>
+                
+                <h2 class="h5 fw-bold  mb-4 leading-sm"><%= q.question %></h2>
+
+                <!-- Render options based on type -->
+                <div class="options-container">
+                  <% if (q.type === 'boolean') { %>
+                    <!-- True/False Options -->
+                    <div class="form-check p-3 border rounded-3 mb-2  bg-opacity-25 hover-shadow-sm transition-all option-card">
+                      <input class="form-check-input text-success ms-0" type="radio" name="answers[<%= q.questionId %>]" value="True" id="tfTrue<%= index %>" onchange="updateProgressBar();">
+                      <label class="form-check-label fw-medium  ms-2.5 d-block" for="tfTrue<%= index %>">True</label>
+                    </div>
+                    <div class="form-check p-3 border rounded-3 mb-2  bg-opacity-25 hover-shadow-sm transition-all option-card">
+                      <input class="form-check-input text-success ms-0" type="radio" name="answers[<%= q.questionId %>]" value="False" id="tfFalse<%= index %>" onchange="updateProgressBar();">
+                      <label class="form-check-label fw-medium  ms-2.5 d-block" for="tfFalse<%= index %>">False</label>
+                    </div>
+                  <% } else if (q.type === 'multiple') { %>
+                    <!-- Multi-Select Options -->
+                    <% q.options.forEach((opt, optIdx) => { %>
+                      <div class="form-check p-3 border rounded-3 mb-2  bg-opacity-25 hover-shadow-sm transition-all option-card">
+                        <input class="form-check-input text-success ms-0" type="checkbox" name="answers[<%= q.questionId %>][]" value="<%= opt %>" id="chk<%= index %>_<%= optIdx %>" onchange="updateProgressBar();">
+                        <label class="form-check-label fw-medium  ms-2.5 d-block" for="chk<%= index %>_<%= optIdx %>"><%= opt %></label>
+                      </div>
+                    <% }) %>
+                  <% } else { %>
+                    <!-- MCQ Single Choice Options -->
+                    <% q.options.forEach((opt, optIdx) => { %>
+                      <div class="form-check p-3 border rounded-3 mb-2  bg-opacity-25 hover-shadow-sm transition-all option-card">
+                        <input class="form-check-input text-success ms-0" type="radio" name="answers[<%= q.questionId %>]" value="<%= opt %>" id="rad<%= index %>_<%= optIdx %>" onchange="updateProgressBar();">
+                        <label class="form-check-label fw-medium  ms-2.5 d-block" for="rad<%= index %>_<%= optIdx %>"><%= opt %></label>
+                      </div>
+                    <% }) %>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+
+            <!-- Pagination buttons -->
+            <div class="d-flex justify-content-between mt-5 border-top pt-3">
+              <button type="button" id="prevBtn" class="btn btn-light rounded-pill px-4" onclick="navigateSlide(-1);" disabled>
+                <i class="bi bi-chevron-left"></i> Previous
+              </button>
+              
+              <button type="button" id="nextBtn" class="btn btn-success  rounded-pill px-4 shadow-sm" onclick="navigateSlide(1);">
+                Next <i class="bi bi-chevron-right"></i>
+              </button>
+              
+              <button type="button" id="submitButton" class="btn btn-danger rounded-pill px-4 d-none" onclick="confirmSubmitTest();">
+                Submit Test <i class="bi bi-send-fill ms-1"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- RIGHT PANEL: Timer, Palette, and Autosave Status -->
+      <div class="col-lg-4">
+        
+        <!-- Timer Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4  text-center mb-4">
+          <h3 class="h6 fw-bold text-secondary text-uppercase mb-2"><i class="bi bi-stopwatch-fill text-success"></i> Time Remaining</h3>
+          <div class="display-5 fw-bold  tracking-tight" id="timerClock">00:00</div>
+          
+          <div class="d-flex align-items-center justify-content-center gap-1.5 mt-3 text-success d-none" id="saveIndicator">
+            <span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+            <span class="small fw-semibold" id="saveText">Saving...</span>
+          </div>
+        </div>
+
+        <!-- Question Palette Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 ">
+          <h3 class="h6 fw-bold text-success-emphasis border-bottom pb-2 mb-3">Question Palette</h3>
+          
+          <div class="d-flex flex-wrap gap-2 justify-content-center" id="paletteGrid">
+            <% questions.forEach((q, index) => { %>
+              <button type="button" class="btn btn-outline-secondary palette-btn rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" id="palBtn<%= index %>" onclick="jumpToSlide(<%= index %>);">
+                <%= index + 1 %>
+              </button>
+            <% }) %>
+          </div>
+          
+          <div class="row g-2 mt-4 pt-2 border-top small text-secondary-theme">
+            <div class="col-6 d-flex align-items-center gap-1">
+              <span class="d-inline-block rounded bg-success" style="width: 12px; height: 12px;"></span> Answered
+            </div>
+            <div class="col-6 d-flex align-items-center gap-1">
+              <span class="d-inline-block rounded border" style="width: 12px; height: 12px;"></span> Unanswered
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<script>
+  let activeIndex = 0;
+  const totalQuestions = <%= questions.length %>;
+  const timeLimitMinutes = <%= test.timeLimit %>;
+  const startTimeMs = new Date("<%= attempt.startTime %>").getTime();
+  
+  // Slide elements references
+  const slides = document.querySelectorAll('.question-slide');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const submitButton = document.getElementById('submitButton');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  const paletteBtns = document.querySelectorAll('.palette-btn');
+
+  // Display initial question
+  function jumpToSlide(index) {
+    slides[activeIndex].classList.add('d-none');
+    paletteBtns[activeIndex].classList.remove('border-primary', 'border-2');
+    
+    activeIndex = index;
+    slides[activeIndex].classList.remove('d-none');
+    paletteBtns[activeIndex].classList.add('border-primary', 'border-2');
+
+    // Toggle navigation button visibility
+    prevBtn.disabled = activeIndex === 0;
+    
+    if (activeIndex === totalQuestions - 1) {
+      nextBtn.classList.add('d-none');
+      submitButton.classList.remove('d-none');
+    } else {
+      nextBtn.classList.remove('d-none');
+      submitButton.classList.add('d-none');
+    }
+  }
+
+  function navigateSlide(direction) {
+    const nextIndex = activeIndex + direction;
+    if (nextIndex >= 0 && nextIndex < totalQuestions) {
+      jumpToSlide(nextIndex);
+    }
+  }
+
+  // Calculate percentage completion and update palette colors
+  function updateProgressBar() {
+    let answeredCount = 0;
+    
+    slides.forEach((slide, index) => {
+      const qId = slide.getAttribute('data-q-id');
+      const type = slide.getAttribute('data-q-type');
+      let isAnswered = false;
+
+      if (type === 'multiple') {
+        const checked = slide.querySelectorAll('input[type="checkbox"]:checked');
+        isAnswered = checked.length > 0;
+      } else {
+        const checked = slide.querySelector('input[type="radio"]:checked');
+        isAnswered = checked !== null;
+      }
+
+      const pBtn = document.getElementById('palBtn' + index);
+      if (isAnswered) {
+        answeredCount++;
+        pBtn.classList.remove('btn-outline-secondary');
+        pBtn.classList.add('btn-success', '');
+      } else {
+        pBtn.classList.remove('btn-success', '');
+        pBtn.classList.add('btn-outline-secondary');
+      }
+    });
+
+    const percent = Math.round((answeredCount / totalQuestions) * 100);
+    progressBar.style.width = percent + '%';
+    progressBar.setAttribute('aria-valuenow', percent);
+    progressText.textContent = `${answeredCount} / ${totalQuestions} Answered`;
+  }
+
+  // Timer logic
+  if (timeLimitMinutes > 0) {
+    const expireTime = startTimeMs + timeLimitMinutes * 60 * 1000;
+    
+    const clockInterval = setInterval(() => {
+      const remainingSeconds = Math.max(0, Math.floor((expireTime - Date.now()) / 1000));
+      
+      if (remainingSeconds <= 0) {
+        clearInterval(clockInterval);
+        document.getElementById('timerClock').textContent = "00:00";
+        alert("Time is up! Your answers are being submitted automatically.");
+        
+        // Append auto-submitted input field
+        const autoSubmitInput = document.createElement('input');
+        autoSubmitInput.type = 'hidden';
+        autoSubmitInput.name = 'autoSubmitted';
+        autoSubmitInput.value = 'true';
+        document.getElementById('testPlayerForm').appendChild(autoSubmitInput);
+        
+        document.getElementById('testPlayerForm').submit();
+      } else {
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+        document.getElementById('timerClock').textContent = 
+          String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
+      }
+    }, 1000);
+  } else {
+    document.getElementById('timerClock').textContent = "No Limit";
+  }
+
+  // Collect active selected answers from DOM
+  function collectAnswers() {
+    const answers = {};
+    slides.forEach(slide => {
+      const qId = slide.getAttribute('data-q-id');
+      const type = slide.getAttribute('data-q-type');
+      
+      if (type === 'multiple') {
+        const checked = Array.from(slide.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+        if (checked.length > 0) {
+          answers[qId] = checked;
+        }
+      } else {
+        const checked = slide.querySelector('input[type="radio"]:checked');
+        if (checked) {
+          answers[qId] = checked.value;
+        }
+      }
+    });
+    return answers;
+  }
+
+  // Autosave progress every 30 seconds
+  setInterval(async () => {
+    const answers = collectAnswers();
+    const saveIndicator = document.getElementById('saveIndicator');
+    const saveText = document.getElementById('saveText');
+    
+    saveIndicator.classList.remove('d-none');
+    saveText.textContent = "Autosaving...";
+
+    try {
+      const res = await fetch('/student/test/save-progress', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          attemptId: "<%= attempt.attemptId %>",
+          answers: answers
+        })
+      });
+      if (res.ok) {
+        saveText.textContent = "Progress Saved";
+        setTimeout(() => {
+          saveIndicator.classList.add('d-none');
+        }, 1500);
+      } else {
+        saveText.textContent = "Save Failed";
+      }
+    } catch (err) {
+      console.error(err);
+      saveText.textContent = "Offline / Error";
+    }
+  }, 30000);
+
+  function confirmSubmitTest() {
+    if (confirm("Are you sure you want to submit your assessment?")) {
+      document.getElementById('testPlayerForm').submit();
+    }
+  }
+
+  // Prevent back button actions
+  window.history.pushState(null, null, window.location.href);
+  window.onpopstate = function () {
+    alert("Warning: Please use the in-page navigation buttons instead of the back button to avoid losing progress.");
+    window.history.go(1);
+  };
+
+  // Init
+  jumpToSlide(0);
+  updateProgressBar();
+</script>
+
+<%- include('./partials/footer') %>

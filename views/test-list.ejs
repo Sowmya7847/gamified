@@ -1,0 +1,102 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Header Actions -->
+    <div class="mb-4">
+      <h1 class="display-6 fw-bold text-success-emphasis mb-1">Environmental Assessments</h1>
+      <p class="text-secondary mb-0">Evaluate your environmental sustainability knowledge and verify your certifications.</p>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="card border-0 shadow-sm rounded-4 p-4  mb-5">
+      <form action="/student/test/test-list" method="GET" class="row g-3 align-items-end">
+        <!-- Category Filter -->
+        <div class="col-md-4">
+          <label for="filterCategory" class="form-label fw-semibold text-secondary small">Filter by Topic</label>
+          <select class="form-select  border-0 py-2.5 small" id="filterCategory" name="category">
+            <option value="">All Topics</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+        </div>
+        
+        <!-- Difficulty Filter -->
+        <div class="col-md-3">
+          <label for="filterDifficulty" class="form-label fw-semibold text-secondary small">Difficulty Level</label>
+          <select class="form-select  border-0 py-2.5 small" id="filterDifficulty" name="difficulty">
+            <option value="">All Levels</option>
+            <option value="Easy" <%= filters.difficulty === 'Easy' ? 'selected' : '' %>>Easy</option>
+            <option value="Medium" <%= filters.difficulty === 'Medium' ? 'selected' : '' %>>Medium</option>
+            <option value="Hard" <%= filters.difficulty === 'Hard' ? 'selected' : '' %>>Hard</option>
+          </select>
+        </div>
+        
+        <!-- Search Keyword -->
+        <div class="col-md-3">
+          <label for="search" class="form-label fw-semibold text-secondary small">Search Title</label>
+          <input type="text" class="form-control  border-0 py-2.5 small" id="search" name="search" value="<%= filters.search || '' %>" placeholder="e.g. Climate...">
+        </div>
+        
+        <!-- Submit Buttons -->
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-success w-100 py-2.5 rounded-pill  shadow-sm"><i class="bi bi-search"></i> Search</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Testzes Grid -->
+    <div class="row g-4">
+      <% if (testzes.length === 0) { %>
+        <div class="col-12 text-center py-5">
+          <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px;">
+            <i class="bi bi-clipboard-x fs-2"></i>
+          </div>
+          <h3 class="h5 fw-bold text-secondary">No Assessments Available</h3>
+          <p class="text-secondary-theme small">No testzes matched your search filters at this time.</p>
+        </div>
+      <% } else { %>
+        <% testzes.forEach(test => { %>
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 card-hover-transform  d-flex flex-column">
+              <!-- Topic Category Badge -->
+              <span class="badge bg-success bg-opacity-10 text-success-emphasis align-self-start mb-3"><%= test.category %></span>
+              
+              <h3 class="h5 fw-bold  mb-2"><%= test.title %></h3>
+              <p class="text-secondary-theme small mb-4 flex-grow-1"><%= test.description.substring(0, 120) %><%= test.description.length > 120 ? '...' : '' %></p>
+              
+              <!-- Parameters list -->
+              <div class="row g-2 border-top pt-3 mt-auto small text-secondary">
+                <div class="col-6">
+                  <i class="bi bi-clock me-1 text-success"></i> <%= test.timeLimit > 0 ? test.timeLimit + ' Mins' : 'No Limit' %>
+                </div>
+                <div class="col-6">
+                  <i class="bi bi-mortarboard me-1 text-success"></i> Pass: <%= test.passingMarks %>
+                </div>
+                <div class="col-6">
+                  <i class="bi bi-bar-chart me-1 text-success"></i> <%= test.difficulty %>
+                </div>
+                <div class="col-6">
+                  <i class="bi bi-shield-check me-1 text-success"></i> Attempts: <%= test.maxAttempts > 0 ? test.maxAttempts : 'Unlimited' %>
+                </div>
+              </div>
+
+              <!-- Action button -->
+              <div class="mt-4 pt-2">
+                <a href="/student/test/details/<%= test.testId %>" class="btn btn-success w-100 py-2 rounded-pill fw-semibold  shadow-sm">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

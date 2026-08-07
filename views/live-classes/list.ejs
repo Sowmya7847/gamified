@@ -1,0 +1,129 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="d-flex">
+  <% if (userDoc.role === 'student') { %>
+    <%- include('../partials/student-sidebar') %>
+  <% } else if (userDoc.role === 'teacher') { %>
+    <%- include('../partials/teacher-sidebar') %>
+  <% } else if (userDoc.role === 'admin') { %>
+    <%- include('../partials/admin-sidebar') %>
+  <% } %>
+
+  <main class="flex-grow-1 p-4 ">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2><i class="bi bi-camera-video"></i> Live Classes</h2>
+      <% if (userDoc.role === 'teacher' || userDoc.role === 'admin') { %>
+        <a href="/live-classes/create" class="btn btn-primary">
+          <i class="bi bi-plus-circle"></i> Schedule Class
+        </a>
+      <% } %>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="classTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab" aria-controls="upcoming" aria-selected="true">Upcoming</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="ongoing-tab" data-bs-toggle="tab" data-bs-target="#ongoing" type="button" role="tab" aria-controls="ongoing" aria-selected="false">Ongoing</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab" aria-controls="past" aria-selected="false">Past</button>
+      </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="classTabsContent">
+      
+      <!-- Upcoming -->
+      <div class="tab-pane fade show active" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+          <% const upcoming = classes.filter(c => c.status === 'scheduled'); %>
+          <% if (upcoming.length === 0) { %>
+            <div class="col-12"><p class="text-secondary-theme">No upcoming classes scheduled.</p></div>
+          <% } else { %>
+            <% upcoming.forEach(c => { %>
+              <div class="col">
+                <div class="card h-100 shadow-sm">
+                  <div class="card-body">
+                    <span class="badge bg-info mb-2">Scheduled</span>
+                    <h5 class="card-title"><%= c.title %></h5>
+                    <h6 class="card-subtitle mb-2 text-secondary-theme"><%= c.subject %> - Grade <%= c.grade %></h6>
+                    <p class="card-text">
+                      <i class="bi bi-calendar"></i> <%= new Date(c.scheduledAt).toLocaleString() %><br>
+                      <i class="bi bi-person"></i> <%= c.teacherName %>
+                    </p>
+                    <a href="/live-classes/<%= c.id %>" class="btn btn-outline-primary btn-sm">View Details</a>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Ongoing -->
+      <div class="tab-pane fade" id="ongoing" role="tabpanel" aria-labelledby="ongoing-tab">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+          <% const ongoing = classes.filter(c => c.status === 'live'); %>
+          <% if (ongoing.length === 0) { %>
+            <div class="col-12"><p class="text-secondary-theme">No classes are currently live.</p></div>
+          <% } else { %>
+            <% ongoing.forEach(c => { %>
+              <div class="col">
+                <div class="card h-100 shadow-sm border-danger">
+                  <div class="card-body">
+                    <span class="badge bg-danger mb-2 blink">LIVE</span>
+                    <h5 class="card-title"><%= c.title %></h5>
+                    <h6 class="card-subtitle mb-2 text-secondary-theme"><%= c.subject %> - Grade <%= c.grade %></h6>
+                    <p class="card-text">
+                      <i class="bi bi-clock"></i> Started at: <%= new Date(c.startedAt || c.scheduledAt).toLocaleTimeString() %><br>
+                      <i class="bi bi-person"></i> <%= c.teacherName %>
+                    </p>
+                    <a href="/live-classes/<%= c.id %>" class="btn btn-danger btn-sm w-100">Join Now</a>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Past -->
+      <div class="tab-pane fade" id="past" role="tabpanel" aria-labelledby="past-tab">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+          <% const past = classes.filter(c => c.status === 'ended'); %>
+          <% if (past.length === 0) { %>
+            <div class="col-12"><p class="text-secondary-theme">No past classes found.</p></div>
+          <% } else { %>
+            <% past.forEach(c => { %>
+              <div class="col">
+                <div class="card h-100 shadow-sm ">
+                  <div class="card-body text-secondary-theme">
+                    <span class="badge bg-secondary mb-2">Ended</span>
+                    <h5 class="card-title"><%= c.title %></h5>
+                    <h6 class="card-subtitle mb-2"><%= c.subject %> - Grade <%= c.grade %></h6>
+                    <p class="card-text small">
+                      Date: <%= new Date(c.scheduledAt).toLocaleString() %><br>
+                      Teacher: <%= c.teacherName %>
+                    </p>
+                    <a href="/live-classes/<%= c.id %>" class="btn btn-outline-secondary btn-sm">View Details</a>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<style>
+  .blink { animation: blinker 1.5s linear infinite; }
+  @keyframes blinker { 50% { opacity: 0; } }
+</style>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,48 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row g-4">
+      <!-- Student Sidebar -->
+      <%- include('./partials/student-sidebar') %>
+
+      <!-- Workspace Panel -->
+      <div class="col-lg-9">
+        
+        <!-- Navigation Back -->
+        <div class="mb-4">
+          <a href="/events/<%= event.eventId %>" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-arrow-left"></i> Back to Event Details</a>
+        </div>
+
+        <!-- Gallery Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 ">
+          <h2 class="h5 fw-bold text-success-emphasis mb-1"><i class="bi bi-images text-success"></i> Campaign Gallery: <%= event.title %></h2>
+          <p class="text-secondary small border-bottom pb-2 mb-4">A visual log of student-led conservation activities and workshops.</p>
+
+          <div class="row g-3">
+            <% if (!event.galleryImages || event.galleryImages.length === 0) { %>
+              <div class="col-12 py-5 text-center text-secondary-theme">
+                <i class="bi bi-card-image fs-1 mb-2"></i>
+                <p class="small mb-0">No pictures uploaded to this gallery yet.</p>
+              </div>
+            <% } else { %>
+              <% event.galleryImages.forEach(img => { %>
+                <div class="col-sm-6 col-md-4">
+                  <div class="card border-0 rounded-4 overflow-hidden shadow-xs hover-lift transition-all">
+                    <img src="<%= img %>" class="img-fluid w-100" style="height: 180px; object-fit: cover;" alt="Campaign Snapshot">
+                  </div>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

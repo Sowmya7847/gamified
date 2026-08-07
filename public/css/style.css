@@ -1,0 +1,171 @@
+:root {
+  --lms-primary: #2563EB;
+  --lms-primary-dark: #1e40af;
+  --lms-primary-light: #dbeafe;
+  --lms-secondary: #1D4ED8;
+  --lms-accent: #7C3AED;
+  --lms-success: #10b981;
+  --lms-danger: #ef4444;
+  --lms-warning: #f59e0b;
+  --lms-info: #3b82f6;
+  --lms-bg: #F8FAFC;
+  --lms-card-bg: rgba(255, 255, 255, 0.85);
+  --lms-text: #0f172a;
+  --lms-text-muted: #64748b;
+  --lms-border: #e2e8f0;
+}
+
+[data-bs-theme="dark"] {
+  --lms-primary: #3b82f6;
+  --lms-primary-dark: #60a5fa;
+  --lms-primary-light: #1e3a8a;
+  --lms-secondary: #2563eb;
+  --lms-accent: #8b5cf6;
+  --lms-bg: #0f172a;
+  --lms-card-bg: rgba(30, 41, 59, 0.85);
+  --lms-text: #f8fafc;
+  --lms-text-muted: #94a3b8;
+  --lms-border: #334155;
+}
+
+body {
+  background-color: var(--lms-bg);
+  color: var(--lms-text);
+  font-family: 'Inter', 'Poppins', 'Manrope', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Glassmorphism & Premium Cards */
+.card, .glass-card {
+  background-color: var(--lms-card-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+[data-bs-theme="dark"] .card, [data-bs-theme="dark"] .glass-card {
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.card:hover, .glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+/* Navbar */
+.lms-navbar {
+  background-color: var(--lms-card-bg) !important;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+[data-bs-theme="dark"] .lms-navbar {
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Sidebar Styles */
+.sidebar {
+  background-color: var(--lms-card-bg);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-right: 1px solid rgba(255,255,255,0.1);
+  min-height: calc(100vh - 60px);
+  padding: 1.5rem 1rem;
+}
+
+[data-bs-theme="dark"] .sidebar {
+  border-right: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-pills .nav-link {
+  color: var(--lms-text);
+  border-radius: 12px;
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.nav-pills .nav-link:hover {
+  background-color: var(--lms-primary-light);
+  color: var(--lms-primary);
+  transform: translateX(5px);
+}
+
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+  background: linear-gradient(135deg, var(--lms-primary), var(--lms-accent));
+  color: #ffffff;
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+}
+
+.nav-pills .nav-link i {
+  width: 24px;
+  text-align: center;
+  margin-right: 10px;
+}
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(135deg, var(--lms-primary), var(--lms-secondary));
+  border: none;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+  background: linear-gradient(135deg, var(--lms-secondary), var(--lms-primary-dark));
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease forwards;
+}
+
+.animate-slide-in-up {
+  animation: slideInUp 0.6s ease forwards;
+}
+
+.skeleton-loading {
+  background: linear-gradient(90deg, var(--lms-border) 25%, var(--lms-bg) 50%, var(--lms-border) 75%);
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+  border-radius: 4px;
+}
+
+/* Utilities */
+.rounded-20 {
+  border-radius: 20px !important;
+}
+
+.shadow-hover:hover {
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+  transform: translateY(-5px);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--lms-primary), var(--lms-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

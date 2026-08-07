@@ -1,0 +1,172 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row g-4">
+      <!-- Teacher Sidebar -->
+      <%- include('../partials/teacher-sidebar') %>
+
+      <!-- Test Generator workspace -->
+      <div class="col-lg-9">
+        
+        <!-- Header Actions -->
+        <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4 flex-wrap gap-2">
+          <div>
+            <h1 class="h3 fw-bold text-success-emphasis mb-1"><i class="bi bi-puzzle text-success"></i> AI Test Generator</h1>
+            <p class="text-secondary small mb-0">Select topic, count, and difficulty. AI will draft questions which you can review and edit.</p>
+          </div>
+          <a href="/teacher/ai-tools" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-arrow-left"></i> Back to Tools</a>
+        </div>
+
+        <!-- Params form card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4  mb-4">
+          <form id="generatorForm">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-5">
+                <label for="topic" class="form-label fw-semibold text-secondary small">Topic</label>
+                <input type="text" class="form-control  border-0 py-2 small" id="topic" placeholder="e.g. Acid Rain, Water Cycle" required>
+              </div>
+
+              <div class="col-md-3">
+                <label for="difficulty" class="form-label fw-semibold text-secondary small">Difficulty</label>
+                <select class="form-select  border-0 py-2 small" id="difficulty">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+
+              <div class="col-md-2">
+                <label for="count" class="form-label fw-semibold text-secondary small">Count</label>
+                <input type="number" class="form-control  border-0 py-2 small" id="count" min="1" max="10" value="3" required>
+              </div>
+
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100 py-2 rounded-pill  fw-bold shadow-sm" id="genBtn">Draft</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Loading state -->
+          <div class="text-center py-4 d-none" id="loadingState">
+            <div class="spinner-border text-success" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-secondary-theme small mt-2">AI is drafting questions...</p>
+          </div>
+        </div>
+
+        <!-- Draft Edit List Form (Published to database) -->
+        <form action="/teacher/test/create" method="POST" id="publishForm" class="d-none">
+          
+          <div class="card border-0 shadow-sm rounded-4 p-4  mb-4">
+            <h3 class="h6 fw-bold text-success-emphasis border-bottom pb-2 mb-3">Test Settings</h3>
+            
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="testTitle" class="form-label fw-semibold text-secondary small">Test Title</label>
+                <input type="text" class="form-control  border-0 py-2.5 small" id="testTitle" name="title" required>
+              </div>
+              <div class="col-md-3">
+                <label for="passingMarks" class="form-label fw-semibold text-secondary small">Passing Mark (%)</label>
+                <input type="number" class="form-control  border-0 py-2.5 small" id="passingMarks" name="passingMarks" min="1" max="100" value="60" required>
+              </div>
+              <div class="col-md-3">
+                <label for="timeLimit" class="form-label fw-semibold text-secondary small">Time Limit (mins)</label>
+                <input type="number" class="form-control  border-0 py-2.5 small" id="timeLimit" name="timeLimit" min="1" value="10" required>
+              </div>
+            </div>
+          </div>
+
+          <div id="questionsContainer"></div>
+
+          <div class="text-end mb-5">
+            <button type="submit" class="btn btn-primary rounded-pill px-5  shadow-sm fw-bold">Publish to Platform</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const generatorForm = document.getElementById('generatorForm');
+  const publishForm = document.getElementById('publishForm');
+  const questionsContainer = document.getElementById('questionsContainer');
+  const genBtn = document.getElementById('genBtn');
+  const loadingState = document.getElementById('loadingState');
+
+  generatorForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const topic = document.getElementById('topic').value;
+    const difficulty = document.getElementById('difficulty').value;
+    const count = document.getElementById('count').value;
+
+    genBtn.disabled = true;
+    loadingState.classList.remove('d-none');
+    publishForm.classList.add('d-none');
+    questionsContainer.innerHTML = '';
+
+    try {
+      const res = await fetch(`/api/ai/generate-questions?topic=${encodeURIComponent(topic)}&difficulty=${difficulty}&count=${count}`);
+      const data = await res.json();
+      
+      loadingState.classList.add('d-none');
+      genBtn.disabled = false;
+
+      if (data.success && data.questions.length > 0) {
+        document.getElementById('testTitle').value = `AI Test: ${topic}`;
+        renderDraftQuestions(data.questions);
+        publishForm.classList.remove('d-none');
+      } else {
+        alert('Failed to generate test. Try again.');
+      }
+    } catch (err) {
+      loadingState.classList.add('d-none');
+      genBtn.disabled = false;
+      alert('Failed to generate test. Check console.');
+    }
+  });
+
+  function renderDraftQuestions(questions) {
+    questions.forEach((q, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card border-0 shadow-sm rounded-4 p-4  mb-3';
+      card.innerHTML = `
+        <h4 class="h6 fw-bold text-success mb-3">Question ${idx + 1}</h4>
+        
+        <div class="mb-3">
+          <label class="form-label fw-semibold text-secondary small">Question Text</label>
+          <input type="text" class="form-control  border-0 py-2.5 small" name="questions[${idx}][questionText]" value="${q.questionText}" required>
+        </div>
+
+        <div class="row g-3 mb-3">
+          ${q.options.map((opt, oIdx) => `
+            <div class="col-md-6">
+              <label class="form-label text-secondary-theme small">Option ${oIdx + 1}</label>
+              <input type="text" class="form-control  border-0 py-2 small" name="questions[${idx}][options][${oIdx}]" value="${opt}" required>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold text-secondary small">Correct Option Index (0-based)</label>
+            <input type="number" class="form-control  border-0 py-2 small" name="questions[${idx}][correctOptionIndex]" min="0" max="3" value="${q.correctOptionIndex}" required>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-semibold text-secondary small">Explanation</label>
+            <input type="text" class="form-control  border-0 py-2 small" name="questions[${idx}][explanation]" value="${q.explanation || ''}">
+          </div>
+        </div>
+      `;
+      questionsContainer.appendChild(card);
+    });
+  }
+</script>
+
+<%- include('../partials/footer') %>

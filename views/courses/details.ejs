@@ -1,0 +1,273 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid mt-4 mb-5">
+  <div class="row px-md-4">
+    
+    <!-- LEFT COLUMN (Course Details) -->
+    <div class="col-lg-8 pe-lg-5">
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/courses">Courses</a></li>
+          <li class="breadcrumb-item active" aria-current="page"><%= course.title %></li>
+        </ol>
+      </nav>
+
+      <!-- Course Header -->
+      <div class="mb-4">
+        <div class="d-flex gap-2 mb-3">
+          <span class="badge bg-primary">Class <%= course.classId %></span>
+          <span class="badge bg-secondary"><%= course.subjectId %></span>
+        </div>
+        <h1 class="display-5 fw-bold mb-3"><%= course.title %></h1>
+        <p class="lead text-secondary-theme"><%= typeof course.description === 'string' ? course.description.substring(0, 150) + '...' : '' %></p>
+        
+        <div class="d-flex align-items-center gap-4 mt-4 text-secondary-theme small">
+          <div><i class="bi bi-person-circle"></i> Created by Teacher <%= course.createdBy %></div>
+          <div><i class="bi bi-calendar3"></i> Last updated <%= new Date(course.createdAt || Date.now()).toLocaleDateString() %></div>
+        </div>
+      </div>
+
+      <!-- Tab Navigation -->
+      <ul class="nav nav-tabs mb-4" id="courseTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active fw-semibold" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true">Overview</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-semibold" id="curriculum-tab" data-bs-toggle="tab" data-bs-target="#curriculum" type="button" role="tab" aria-controls="curriculum" aria-selected="false">Curriculum</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-semibold" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab" aria-controls="reviews" aria-selected="false">Reviews</button>
+        </li>
+      </ul>
+
+      <!-- Tab Content -->
+      <div class="tab-content" id="courseTabsContent">
+        <!-- OVERVIEW TAB -->
+        <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
+          <h4 class="mb-3">Course Description</h4>
+          <div class="card  border-0 mb-4 p-4">
+            <%= course.description %>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-4">
+              <h5 class="mb-3">What you'll learn</h5>
+              <ul class="list-unstyled">
+                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Comprehensive NCERT syllabus coverage</li>
+                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Real-world examples and practical applications</li>
+                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Exam preparation and practice tests</li>
+                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Interactive quizzes and assignments</li>
+              </ul>
+            </div>
+            <div class="col-md-6 mb-4">
+              <h5 class="mb-3">Requirements</h5>
+              <ul class="list-unstyled text-secondary-theme">
+                <li class="mb-2"><i class="bi bi-arrow-right-short me-2"></i> Basic understanding of previous class concepts</li>
+                <li class="mb-2"><i class="bi bi-arrow-right-short me-2"></i> Internet connection for video lectures</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- CURRICULUM TAB -->
+        <div class="tab-pane fade" id="curriculum" role="tabpanel" aria-labelledby="curriculum-tab">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">Course Content</h4>
+            <span class="text-secondary-theme"><%= materials ? materials.length : 0 %> materials</span>
+          </div>
+
+          <% if (!materials || materials.length === 0) { %>
+            <div class="text-center py-5  rounded">
+              <i class="bi bi-folder-x display-4 text-secondary-theme mb-3 d-block"></i>
+              <h5>No materials available yet</h5>
+              <p class="text-secondary-theme">The teacher is still working on adding content to this course.</p>
+            </div>
+          <% } else { %>
+            <div class="accordion" id="curriculumAccordion">
+              <!-- Wrapping all materials in a single section for simplicity -->
+              <div class="accordion-item border-0 border-bottom mb-2">
+                <h2 class="accordion-header" id="headingOne">
+                  <button class="accordion-button fw-bold " type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                    Section 1: Core Materials
+                  </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne">
+                  <div class="accordion-body p-0">
+                    <ul class="list-group list-group-flush">
+                      <% materials.forEach(material => { %>
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-3 hover-">
+                          <div class="d-flex align-items-center gap-3">
+                            <% if (material.type === 'video') { %>
+                              <i class="bi bi-play-circle-fill fs-4 text-primary"></i>
+                            <% } else if (material.type === 'pdf') { %>
+                              <i class="bi bi-file-earmark-pdf-fill fs-4 text-danger"></i>
+                            <% } else { %>
+                              <i class="bi bi-file-earmark-text-fill fs-4 text-secondary"></i>
+                            <% } %>
+                            
+                            <div>
+                              <h6 class="mb-0">
+                                <% if (typeof isEnrolled !== 'undefined' && isEnrolled) { %>
+                                  <a href="/courses/<%= course.id %>/player/<%= material.id %>" class="text-decoration-none  stretched-link">
+                                    <%= material.title %>
+                                  </a>
+                                <% } else { %>
+                                  <span class=""><%= material.title %></span>
+                                <% } %>
+                              </h6>
+                              <small class="text-secondary-theme"><%= material.type %></small>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <% if (typeof isEnrolled !== 'undefined' && isEnrolled) { %>
+                              <a href="/courses/<%= course.id %>/player/<%= material.id %>" class="btn btn-sm btn-outline-primary rounded-pill px-3">View</a>
+                            <% } else { %>
+                              <i class="bi bi-lock-fill text-secondary-theme" title="Enroll to access"></i>
+                            <% } %>
+                          </div>
+                        </li>
+                      <% }) %>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+          
+          <% if (userDoc && userDoc.role === 'teacher') { %>
+            <div class="mt-4 border-top pt-4">
+              <h5 class="mb-3">Add Material</h5>
+              <form action="/courses/<%= course.id %>/add-material" method="POST" enctype="multipart/form-data" class=" p-4 rounded">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <input type="text" name="title" class="form-control" placeholder="Material Title" required>
+                  </div>
+                  <div class="col-md-3">
+                    <select name="type" class="form-select" required>
+                      <option value="video">Video</option>
+                      <option value="pdf">PDF</option>
+                      <option value="doc">Document</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <input type="file" name="file" class="form-control" required>
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Upload</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- REVIEWS TAB -->
+        <div class="tab-pane fade" id="reviews" role="tabpanel" aria-labelledby="reviews-tab">
+          <div class="text-center py-5">
+            <i class="bi bi-star-half display-4 text-warning mb-3 d-block"></i>
+            <h5>Reviews coming soon</h5>
+            <p class="text-secondary-theme">Student feedback and ratings will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- RIGHT COLUMN (Sticky Sidebar) -->
+    <div class="col-lg-4 mt-5 mt-lg-0">
+      <div class="position-sticky" style="top: 20px;">
+        <div class="card shadow border-0 overflow-hidden mb-4">
+          <!-- Course Cover -->
+          <div class="bg-primary-subtle d-flex justify-content-center align-items-center" style="height: 200px;">
+            <i class="bi bi-book-half text-primary opacity-50 display-1"></i>
+          </div>
+          
+          <div class="card-body p-4">
+            
+            <% if (typeof isEnrolled !== 'undefined' && isEnrolled) { %>
+              <div class="text-center mb-4">
+                <h5 class="text-success mb-3"><i class="bi bi-check-circle-fill"></i> You are enrolled</h5>
+                <div class="progress mb-2" style="height: 8px;">
+                  <div class="progress-bar bg-success" role="progressbar" style="width: <%= typeof progress !== 'undefined' ? progress : 0 %>%;"></div>
+                </div>
+                <small class="text-secondary-theme"><%= typeof progress !== 'undefined' ? progress : 0 %>% completed</small>
+                
+                <a href="/courses/<%= course.id %>/player/<%= materials && materials.length > 0 ? materials[0].id : '' %>" class="btn btn-success btn-lg w-100 mt-3 fw-bold">
+                  Continue Learning
+                </a>
+              </div>
+            <% } else if (userDoc && userDoc.role === 'student') { %>
+              <form action="/courses/<%= course.id %>/enroll" method="POST" class="mb-4 text-center">
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+                  Enroll Now
+                </button>
+                <small class="d-block text-secondary-theme mt-2">Free access for NCERT students</small>
+              </form>
+            <% } else if (userDoc && userDoc.role === 'teacher') { %>
+              <div class="d-grid gap-2 mb-4">
+                <% if (course.status === 'draft') { %>
+                  <form action="/courses/<%= course.id %>/toggle-status" method="POST">
+                    <input type="hidden" name="status" value="published">
+                    <button type="submit" class="btn btn-success w-100"><i class="bi bi-globe"></i> Publish Course</button>
+                  </form>
+                <% } else { %>
+                  <form action="/courses/<%= course.id %>/toggle-status" method="POST">
+                    <input type="hidden" name="status" value="draft">
+                    <button type="submit" class="btn btn-warning w-100"><i class="bi bi-archive"></i> Unpublish Course</button>
+                  </form>
+                <% } %>
+                <a href="#" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Edit Details</a>
+              </div>
+            <% } %>
+
+            <ul class="list-group list-group-flush mb-4">
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <span class="text-secondary-theme"><i class="bi bi-journal-text me-2"></i> Materials</span>
+                <span class="fw-semibold"><%= materials ? materials.length : 0 %></span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <span class="text-secondary-theme"><i class="bi bi-people me-2"></i> Students</span>
+                <span class="fw-semibold">1,240</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <span class="text-secondary-theme"><i class="bi bi-clock me-2"></i> Duration</span>
+                <span class="fw-semibold">12h 30m</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0 border-bottom-0">
+                <span class="text-secondary-theme"><i class="bi bi-translate me-2"></i> Language</span>
+                <span class="fw-semibold">English / Hindi</span>
+              </li>
+            </ul>
+
+            <div class="text-center">
+              <p class="small text-secondary-theme mb-2">Share this course</p>
+              <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary rounded-circle"><i class="bi bi-facebook"></i></button>
+                <button class="btn btn-sm btn-outline-secondary rounded-circle"><i class="bi bi-twitter"></i></button>
+                <button class="btn btn-sm btn-outline-secondary rounded-circle"><i class="bi bi-whatsapp"></i></button>
+                <button class="btn btn-sm btn-outline-secondary rounded-circle"><i class="bi bi-link-45deg"></i></button>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.hover-:hover {
+  background-color: var(--bs-light) !important;
+}
+.accordion-button:not(.collapsed) {
+  color: var(--bs-dark);
+  background-color: var(--bs-gray-200);
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,.125);
+}
+</style>
+
+<%- include('../partials/footer') %>

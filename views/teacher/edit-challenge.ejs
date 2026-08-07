@@ -1,0 +1,232 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<%
+const formatInputDate = (dateVal) => {
+  if (!dateVal) return '';
+  const d = new Date(dateVal);
+  const pad = (num) => String(num).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+%>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <% if (error) { %>
+          <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% } %>
+
+        <div class="card border-0 shadow-sm rounded-4  overflow-hidden">
+          <div class="card-header-gradient  p-4">
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-gear-fill me-2"></i>Edit Eco-Challenge</h1>
+            <p class="-80 mb-0">Modify settings and deadlines for <%= challenge.title %>.</p>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <form action="/teacher/challenge/edit-challenge/<%= challenge.challengeId %>" method="POST" enctype="multipart/form-data" onsubmit="return validateChallengeForm(event);">
+
+              <!-- Section 1: General Info -->
+              <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">1. General Settings</h3>
+
+              <div class="mb-3">
+                <label for="title" class="form-label fw-semibold text-secondary">Challenge Title</label>
+                <input type="text" class="form-control focus-ring-none  border-0 py-2.5" id="title" name="title" value="<%= challenge.title %>" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="description" class="form-label fw-semibold text-secondary">Description Summary</label>
+                <textarea class="form-control focus-ring-none  border-0" id="description" name="description" rows="3" required><%= challenge.description %></textarea>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label for="category" class="form-label fw-semibold text-secondary">Category</label>
+                  <% const isCustomCat = !categories.includes(challenge.category); %>
+                  <select class="form-select focus-ring-none  border-0 py-2.5" id="category" name="category" onchange="toggleCustomCategory(this);" required>
+                    <% categories.forEach(cat => { %>
+                      <option value="<%= cat %>" <%= challenge.category === cat ? 'selected' : '' %>><%= cat %></option>
+                    <% }); %>
+                    <option value="Custom" <%= isCustomCat ? 'selected' : '' %>>Custom (Specify Below)</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="difficulty" class="form-label fw-semibold text-secondary">Difficulty Level</label>
+                  <select class="form-select focus-ring-none  border-0 py-2.5" id="difficulty" name="difficulty" required>
+                    <option value="Easy" <%= challenge.difficulty === 'Easy' ? 'selected' : '' %>>Easy</option>
+                    <option value="Medium" <%= challenge.difficulty === 'Medium' ? 'selected' : '' %>>Medium</option>
+                    <option value="Hard" <%= challenge.difficulty === 'Hard' ? 'selected' : '' %>>Hard</option>
+                  </select>
+                </div>
+
+                <div class="col-12 <%= isCustomCat ? '' : 'd-none' %>" id="customCategoryWrapper">
+                  <label for="customCategory" class="form-label fw-semibold text-secondary">Custom Category Name</label>
+                  <input type="text" class="form-control focus-ring-none  border-0 py-2.5" id="customCategory" name="customCategory" value="<%= isCustomCat ? challenge.category : '' %>" placeholder="e.g. Carbon Footprint Calculation">
+                </div>
+              </div>
+
+              <!-- Section 2: Evaluation & Assignment -->
+              <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">2. Evaluation & Assignment</h3>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <label for="points" class="form-label fw-semibold text-secondary">Eco Points Reward</label>
+                  <input type="number" class="form-control focus-ring-none  border-0 py-2.5" id="points" name="points" value="<%= challenge.points %>" min="10" step="10" required>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="challengeType" class="form-label fw-semibold text-secondary">Challenge Type</label>
+                  <select class="form-select focus-ring-none  border-0 py-2.5" id="challengeType" name="challengeType" required>
+                    <option value="individual" <%= challenge.type === 'individual' ? 'selected' : '' %>>Individual Task</option>
+                    <option value="team" <%= challenge.type === 'team' ? 'selected' : '' %>>Team Quest</option>
+                    <option value="class" <%= challenge.type === 'class' ? 'selected' : '' %>>Class Activity</option>
+                    <option value="school_wide" <%= challenge.type === 'school_wide' ? 'selected' : '' %>>School-wide Drive</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="maxParticipants" class="form-label fw-semibold text-secondary">Max Participants</label>
+                  <input type="number" class="form-control focus-ring-none  border-0 py-2.5" id="maxParticipants" name="maxParticipants" value="<%= challenge.maxParticipants %>" min="0" required>
+                </div>
+              </div>
+
+              <!-- Section 3: Time Limits -->
+              <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">3. Timing Window</h3>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <label for="startDate" class="form-label fw-semibold text-secondary">Start Date</label>
+                  <input type="date" class="form-control focus-ring-none  border-0 py-2.5" id="startDate" name="startDate" value="<%= formatInputDate(challenge.startDate) %>">
+                </div>
+
+                <div class="col-md-4">
+                  <label for="endDate" class="form-label fw-semibold text-secondary">End Date</label>
+                  <input type="date" class="form-control focus-ring-none  border-0 py-2.5" id="endDate" name="endDate" value="<%= formatInputDate(challenge.endDate) %>">
+                </div>
+
+                <div class="col-md-4">
+                  <label for="deadline" class="form-label fw-semibold text-secondary">Deadline Date</label>
+                  <input type="date" class="form-control focus-ring-none  border-0 py-2.5" id="deadline" name="deadline" value="<%= formatInputDate(challenge.deadline) %>" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="estimatedDuration" class="form-label fw-semibold text-secondary">Estimated Duration</label>
+                  <input type="text" class="form-control focus-ring-none  border-0 py-2.5" id="estimatedDuration" name="estimatedDuration" value="<%= challenge.estimatedDuration %>" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="submissionType" class="form-label fw-semibold text-secondary">Submission Type Required</label>
+                  <select class="form-select focus-ring-none  border-0 py-2.5" id="submissionType" name="submissionType" required>
+                    <option value="image" <%= challenge.submissionType === 'image' ? 'selected' : '' %>>Photo Only</option>
+                    <option value="video" <%= challenge.submissionType === 'video' ? 'selected' : '' %>>Video Only</option>
+                    <option value="pdf" <%= challenge.submissionType === 'pdf' ? 'selected' : '' %>>PDF Report</option>
+                    <option value="text" <%= challenge.submissionType === 'text' ? 'selected' : '' %>>Written Journal Only</option>
+                    <option value="hybrid" <%= challenge.submissionType === 'hybrid' ? 'selected' : '' %>>Hybrid (Description + Any File)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Section 4: Instructions -->
+              <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-2 mb-3">4. Instructions & Files</h3>
+
+              <div class="mb-3">
+                <label for="instructions" class="form-label fw-semibold text-secondary">Instructions Description</label>
+                <textarea class="form-control focus-ring-none  border-0" id="instructions" name="instructions" rows="4" required><%= challenge.instructions %></textarea>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label for="coverImage" class="form-label fw-semibold text-secondary">New Cover Image</label>
+                  <input type="file" class="form-control focus-ring-none  border-0" id="coverImage" name="coverImage" accept="image/*">
+                  <% if (challenge.coverImage) { %>
+                    <span class="d-block small mt-1.5"><i class="bi bi-file-image text-success"></i> <a href="<%= challenge.coverImage %>" target="_blank" class="text-success text-decoration-none">Current Image</a></span>
+                  <% } %>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="attachmentFile" class="form-label fw-semibold text-secondary">New Attachment (PDF)</label>
+                  <input type="file" class="form-control focus-ring-none  border-0" id="attachmentFile" name="attachmentFile" accept=".pdf">
+                  <% if (challenge.attachmentUrl) { %>
+                    <span class="d-block small mt-1.5"><i class="bi bi-file-pdf text-success"></i> <a href="<%= challenge.attachmentUrl %>" target="_blank" class="text-success text-decoration-none">Current PDF Instructions</a></span>
+                  <% } %>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="form-check form-switch mt-2">
+                    <input class="form-check-input text-success" type="checkbox" id="allowResubmission" name="allowResubmission" value="true" <%= challenge.allowResubmission ? 'checked' : '' %>>
+                    <label class="form-check-label fw-medium text-secondary" for="allowResubmission">Allow Resubmissions if Rejected</label>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="visibility" class="form-label fw-semibold text-secondary">Visibility</label>
+                  <select class="form-select focus-ring-none  border-0 py-2" id="visibility" name="visibility" required>
+                    <option value="public" <%= challenge.visibility === 'public' ? 'selected' : '' %>>Public (All Schools)</option>
+                    <option value="selected_schools" <%= challenge.visibility === 'selected_schools' ? 'selected' : '' %>>Internal (This School Only)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="d-flex gap-2 justify-content-end border-top pt-4 mt-4">
+                <a href="/teacher/challenge/challenge-list" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                <button type="submit" class="btn btn-success rounded-pill px-4  shadow-sm hover-translate">Save Challenge</button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  function toggleCustomCategory(select) {
+    const wrapper = document.getElementById('customCategoryWrapper');
+    const customInput = document.getElementById('customCategory');
+    if (select.value === 'Custom') {
+      wrapper.classList.remove('d-none');
+      customInput.required = true;
+    } else {
+      wrapper.classList.add('d-none');
+      customInput.required = false;
+      customInput.value = '';
+    }
+  }
+
+  function validateChallengeForm(e) {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    const deadline = document.getElementById('deadline').value;
+
+    if (startDate && endDate) {
+      if (new Date(startDate) > new Date(endDate)) {
+        alert('End availability date must be after start date.');
+        e.preventDefault();
+        return false;
+      }
+    }
+    if (startDate && deadline) {
+      if (new Date(startDate) > new Date(deadline)) {
+        alert('Deadline date must be after the start date.');
+        e.preventDefault();
+        return false;
+      }
+    }
+    return true;
+  }
+</script>
+
+<%- include('../partials/footer') %>

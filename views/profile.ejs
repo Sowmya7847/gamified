@@ -1,0 +1,155 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<div class="container py-5" style="max-width: 800px;">
+    <!-- Profile Header Identity Section -->
+    <div class="text-center mb-5 animate__animated animate__fadeInDown">
+        <div class="position-relative d-inline-block mb-3">
+            <div data-bs-toggle="modal" data-bs-target="#avatarPickerModal" style="cursor: pointer;" class="position-relative">
+                <%- include('./partials/components/avatar', { user: userDoc, size: 'xl', classes: 'border border-4 border-white shadow ' }) %>
+                
+                <div class="position-absolute bottom-0 end-0  border  rounded-circle shadow-sm d-flex align-items-center justify-content-center text-primary" style="width: 32px; height: 32px; transform: translate(-15%, -15%);">
+                    <i class="bi bi-camera-fill"></i>
+                </div>
+            </div>
+        </div>
+        
+        <h4 class="fw-bold mb-1"><%= userDoc.fullName %></h4>
+        <% if (userDoc.avatar && userDoc.avatar.type === 'preset') { %>
+            <p class="text-primary fw-semibold mb-2"><i class="bi bi-stars"></i> <%= (typeof PRESET_AVATARS !== 'undefined' && userDoc?.avatar) ? PRESET_AVATARS.find(p => p.id === userDoc.avatar.id)?.title : 'Curious Learner' %></p>
+        <% } else { %>
+            <p class="text-secondary-theme fw-semibold mb-2"><%= userDoc.role.charAt(0).toUpperCase() + userDoc.role.slice(1) %></p>
+        <% } %>
+        
+        <% if(userDoc.profile?.classLevel) { %>
+            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2"><i class="bi bi-book"></i> <%= userDoc.profile.classLevel %></span>
+        <% } %>
+        
+        <div class="mt-3">
+            <button class="btn btn-outline-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                Edit Profile
+            </button>
+        </div>
+        <% if(userDoc.profile?.school) { %>
+            <p class="mt-3 text-secondary-theme fw-medium"><i class="bi bi-building"></i> <%= userDoc.profile.school %></p>
+        <% } %>
+        <% if(userDoc.profile?.bio) { %>
+            <p class="mt-2  fst-italic">"<%= userDoc.profile.bio %>"</p>
+        <% } %>
+    </div>
+
+    <!-- Learning Overview -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">Learning</h5>
+            <div class="row g-4 text-center">
+                <div class="col-6 col-md-3">
+                    <h3 class="fw-bold text-primary mb-1"><%= progress.level || 1 %></h3>
+                    <p class="text-secondary-theme small fw-semibold text-uppercase mb-0">Level</p>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h3 class="fw-bold text-success mb-1"><%= progress.totalXp || 0 %></h3>
+                    <p class="text-secondary-theme small fw-semibold text-uppercase mb-0">XP Earned</p>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h3 class="fw-bold text-warning mb-1"><%= achievements.lessonsCount || 0 %></h3>
+                    <p class="text-secondary-theme small fw-semibold text-uppercase mb-0">Completed</p>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h3 class="fw-bold text-danger mb-1"><%= progress.currentStreak || 0 %> 🔥</h3>
+                    <p class="text-secondary-theme small fw-semibold text-uppercase mb-0">Day Streak</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">Achievements</h5>
+            <% if(achievements.badgesCount > 0 || progress.totalXp > 0) { %>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 fs-6 rounded-pill"><i class="bi bi-trophy-fill"></i> Fast Learner</span>
+                    <% if(progress.currentStreak >= 7) { %>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fs-6 rounded-pill"><i class="bi bi-fire"></i> 7 Day Streak</span>
+                    <% } %>
+                    <% if(achievements.lessonsCount > 0) { %>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6 rounded-pill"><i class="bi bi-award-fill"></i> First Course</span>
+                    <% } %>
+                </div>
+            <% } else { %>
+                <p class="text-secondary-theme mb-0">Start learning to unlock achievements.</p>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Account & Settings -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+            <div class="list-group list-group-flush rounded-4">
+                <div class="list-group-item p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1">Email</h6>
+                        <p class="text-secondary-theme small mb-0"><%= userDoc.email %></p>
+                    </div>
+                    <i class="bi bi-envelope text-secondary-theme fs-4"></i>
+                </div>
+                <a href="/settings" class="list-group-item list-group-item-action p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1">Preferences & Settings</h6>
+                        <p class="text-secondary-theme small mb-0">Manage notifications, privacy, and account security.</p>
+                    </div>
+                    <i class="bi bi-gear-fill text-secondary-theme fs-4"></i>
+                </a>
+                <div class="list-group-item p-4 d-flex justify-content-between align-items-center  cursor-pointer" onclick="window.location.href='/auth/logout'">
+                    <div>
+                        <h6 class="fw-bold text-danger mb-0">Log Out</h6>
+                    </div>
+                    <i class="bi bi-box-arrow-right text-danger fs-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Avatar Picker Modal -->
+<%- include('./partials/components/avatar-picker') %>
+
+<!-- Basic Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form action="/profile/update" method="POST">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <h5 class="modal-title fw-bold">Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" class="form-control" name="fullName" value="<%= userDoc.fullName %>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Class / Grade</label>
+                        <input type="text" class="form-control" name="class" value="<%= userDoc.profile?.classLevel || '' %>" placeholder="e.g. Class 10">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">School</label>
+                        <input type="text" class="form-control" name="institution" value="<%= userDoc.profile?.school || '' %>" placeholder="e.g. KV School">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Bio</label>
+                        <textarea class="form-control" name="bio" rows="2" placeholder="Tell us about yourself..."><%= userDoc.profile?.bio || '' %></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pb-4 px-4 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('./partials/footer') %>

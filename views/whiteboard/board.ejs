@@ -1,0 +1,209 @@
+<%- include('../partials/header') %>
+<style>
+  body { overflow: hidden; background-color: #f8f9fa; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; }
+  #whiteboard-container { flex-grow: 1; position: relative; overflow: hidden; }
+  #canvas-wrapper { width: 100%; height: 100%; touch-action: none; }
+  
+  .toolbar {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+  }
+  .toolbar-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #495057;
+  }
+  .toolbar-btn:hover { background: #e9ecef; }
+  .toolbar-btn.active { background: #0d6efd; color: white; }
+
+  .top-bar {
+    position: absolute;
+    top: 20px;
+    left: 80px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .top-bar-panel {
+    background: white;
+    padding: 8px 16px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Tool Options Panel (Colors, Sizes) */
+  #tool-options {
+    position: absolute;
+    left: 80px;
+    top: 80px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 12px;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .color-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .color-btn.active { border-color: #212529; transform: scale(1.1); }
+  
+  .page-nav {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 10;
+  }
+</style>
+
+
+<% const currentBoard = typeof board !== "undefined" ? board : null; %>
+<% if(!currentBoard){ %>
+  <div class="p-5 text-center">
+    <h3 class="fw-bold">Board unavailable</h3>
+    <a href="/teacher/whiteboard" class="btn btn-primary mt-3">Back to Whiteboards</a>
+  </div>
+<% } else { %>
+
+<!-- The Board UI -->
+<div id="whiteboard-container">
+
+  <!-- Canvas -->
+  <div id="canvas-wrapper">
+    <canvas id="whiteboardCanvas"></canvas>
+  </div>
+
+  <!-- Left Toolbar -->
+  <div class="toolbar">
+    <button class="toolbar-btn active" id="btn-select" title="Select (V)"><i class="bi bi-cursor"></i></button>
+    <button class="toolbar-btn" id="btn-pen" title="Pen (P)"><i class="bi bi-pen"></i></button>
+    <button class="toolbar-btn" id="btn-highlighter" title="Highlighter"><i class="bi bi-marker-tip"></i></button>
+    <button class="toolbar-btn" id="btn-eraser" title="Eraser (E)"><i class="bi bi-eraser"></i></button>
+    <button class="toolbar-btn" id="btn-text" title="Text (T)"><i class="bi bi-type"></i></button>
+    <button class="toolbar-btn" id="btn-shapes" title="Shapes"><i class="bi bi-bounding-box"></i></button>
+    <button class="toolbar-btn" id="btn-sticky" title="Sticky Note"><i class="bi bi-sticky"></i></button>
+    <button class="toolbar-btn" id="btn-image" title="Upload Image"><i class="bi bi-image"></i></button>
+    <hr class="w-100 my-1 text-secondary-theme">
+    <button class="toolbar-btn" id="btn-undo" title="Undo (Ctrl+Z)"><i class="bi bi-arrow-90deg-left"></i></button>
+    <button class="toolbar-btn" id="btn-redo" title="Redo (Ctrl+Y)"><i class="bi bi-arrow-90deg-right"></i></button>
+  </div>
+
+  <!-- Contextual Tool Options -->
+  <div id="tool-options">
+    <div id="color-palette" class="d-flex gap-2">
+      <div class="color-btn active" style="background: #000000;" data-color="#000000"></div>
+      <div class="color-btn" style="background: #e63946;" data-color="#e63946"></div>
+      <div class="color-btn" style="background: #2a9d8f;" data-color="#2a9d8f"></div>
+      <div class="color-btn" style="background: #0077b6;" data-color="#0077b6"></div>
+      <div class="color-btn" style="background: #f4a261;" data-color="#f4a261"></div>
+    </div>
+    <div id="brush-size-container" class="d-flex align-items-center gap-2">
+      <i class="bi bi-brush text-secondary-theme small"></i>
+      <input type="range" class="form-range" id="brush-size" min="1" max="40" value="3" style="width: 120px;">
+    </div>
+    <div id="shape-options" class="d-flex gap-2" style="display: none !important;">
+      <button class="btn btn-sm btn-light" id="shape-rect"><i class="bi bi-square"></i></button>
+      <button class="btn btn-sm btn-light" id="shape-circle"><i class="bi bi-circle"></i></button>
+      <button class="btn btn-sm btn-light" id="shape-line"><i class="bi bi-dash-lg"></i></button>
+      <button class="btn btn-sm btn-light" id="shape-arrow"><i class="bi bi-arrow-up-right"></i></button>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-panel">
+      <a href="<%= isTeacher ? '/teacher/whiteboard' : '/student/dashboard' %>" class="btn btn-sm btn-light rounded-circle px-2 py-1"><i class="bi bi-arrow-left"></i></a>
+      <h6 class="mb-0 fw-bold"><%= currentBoard.title %></h6>
+      
+      <% if (isTeacher) { %>
+        <span id="save-status" class="badge  text-secondary-theme fw-normal ms-2 border">Saved</span>
+        <button class="btn btn-sm btn-primary ms-3 rounded-pill px-3" id="btn-save">Save</button>
+        <button class="btn btn-sm btn-outline-danger ms-2 rounded-pill px-3" id="btn-clear-page">Clear</button>
+      <% } else { %>
+        <span class="badge <%= currentBoard.allowStudentEditing ? 'bg-success' : 'bg-secondary' %> rounded-pill px-2">
+          <%= currentBoard.allowStudentEditing ? 'Editing Enabled' : 'View Only' %>
+        </span>
+      <% } %>
+    </div>
+    
+    <div class="top-bar-panel">
+      <button class="btn btn-sm btn-light" id="btn-zoom-out"><i class="bi bi-zoom-out"></i></button>
+      <span id="zoom-level" class="small fw-semibold" style="min-width: 45px; text-align: center;">100%</span>
+      <button class="btn btn-sm btn-light" id="btn-zoom-in"><i class="bi bi-zoom-in"></i></button>
+      <button class="btn btn-sm btn-light" id="btn-zoom-reset"><i class="bi bi-aspect-ratio"></i></button>
+    </div>
+  </div>
+
+  <!-- Bottom Page Navigation -->
+  <div class="page-nav">
+    <button class="btn btn-sm btn-light rounded-circle" id="btn-prev-page"><i class="bi bi-chevron-left"></i></button>
+    <select class="form-select form-select-sm border-0 fw-semibold" id="page-select" style="width: auto; background-color: transparent;">
+      <option value="1">Page 1</option>
+    </select>
+    <button class="btn btn-sm btn-light rounded-circle" id="btn-next-page"><i class="bi bi-chevron-right"></i></button>
+    <% if (isTeacher) { %>
+      <div class="border-start ms-1 ps-2">
+        <button class="btn btn-sm btn-primary rounded-circle" id="btn-add-page" title="New Page"><i class="bi bi-plus"></i></button>
+      </div>
+    <% } %>
+  </div>
+
+  <input type="file" id="image-upload-input" class="d-none" accept="image/jpeg, image/png, image/webp">
+</div>
+
+<!-- Config Injection -->
+<script>
+window.WHITEBOARD_ID = "<%= board.id %>";
+console.log(WHITEBOARD_ID);
+</script>
+<script>
+  window.WB_CONFIG = {
+    boardId: "<%= boardId %>",
+    isTeacher: <%= isTeacher %>,
+    userId: "<%= userDoc.uid %>",
+    allowStudentEditing: <%= !!currentBoard.allowStudentEditing %>,
+    activePageId: "<%= currentBoard.activePageId || 'page_1' %>"
+  };
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+<script type="module" src="/js/whiteboard/app.js"></script>
+<% } %>

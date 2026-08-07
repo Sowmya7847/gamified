@@ -1,0 +1,106 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="d-flex">
+  <% if (userDoc.role === 'teacher') { %>
+    <%- include('../partials/teacher-sidebar') %>
+  <% } else if (userDoc.role === 'admin') { %>
+    <%- include('../partials/admin-sidebar') %>
+  <% } %>
+
+  <main class="flex-grow-1 p-4 ">
+    <div class="card shadow-sm mx-auto" style="max-width: 800px;">
+      <div class="card-header ">
+        <h4 class="mb-0">Schedule Live Class</h4>
+      </div>
+      <div class="card-body">
+        <form action="/live-classes/create" method="POST">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="title" class="form-label">Class Title</label>
+              <input type="text" class="form-control" id="title" name="title" required placeholder="e.g. Intro to Algebra">
+            </div>
+            <div class="col-md-6">
+              <label for="subject" class="form-label">Subject</label>
+              <input type="text" class="form-control" id="subject" name="subject" required placeholder="e.g. Mathematics">
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="grade" class="form-label">Class/Grade</label>
+              <select class="form-select" id="grade" name="grade" required>
+                <option value="">Select Grade</option>
+                <option value="6">Grade 6</option>
+                <option value="7">Grade 7</option>
+                <option value="8">Grade 8</option>
+                <option value="9">Grade 9</option>
+                <option value="10">Grade 10</option>
+                <option value="11">Grade 11</option>
+                <option value="12">Grade 12</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="maxStudents" class="form-label">Max Students</label>
+              <input type="number" class="form-control" id="maxStudents" name="maxStudents" value="50" required>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="scheduledAt" class="form-label">Date & Time</label>
+              <input type="datetime-local" class="form-control" id="scheduledAt" name="scheduledAt" required>
+            </div>
+            <div class="col-md-6">
+              <label for="duration" class="form-label">Duration (minutes)</label>
+              <input type="number" class="form-control" id="duration" name="duration" value="60" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="platform" class="form-label">Platform</label>
+            <select class="form-select" id="platform" name="platform" readonly>
+              <option value="jitsi" selected>Jitsi Meet (Embedded)</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="meetingId" class="form-label">Meeting ID</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="meetingId" name="meetingId" required readonly>
+              <button class="btn btn-outline-secondary" type="button" id="btn-generate-id">Generate ID</button>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="description" class="form-label">Description (Optional)</label>
+            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/live-classes" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Schedule Class</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  function generateUUID() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+
+  document.getElementById('btn-generate-id').addEventListener('click', function() {
+    document.getElementById('meetingId').value = 'ncert-lms-' + generateUUID();
+  });
+
+  // Auto-generate on load
+  document.getElementById('meetingId').value = 'ncert-lms-' + generateUUID();
+</script>
+
+<%- include('../partials/footer') %>

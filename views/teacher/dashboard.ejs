@@ -1,0 +1,379 @@
+<%- include('../partials/header') %>
+<div class="d-flex w-100" style="min-height: 100vh;">
+    <%- include('../partials/teacher-sidebar') %>
+    
+    <main class="flex-grow-1  py-4 px-4 overflow-auto">
+        <!-- Welcome Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <% 
+                   var hour = new Date().getHours();
+                   var greeting = (hour < 12) ? 'Good morning' : ((hour < 18) ? 'Good afternoon' : 'Good evening');
+                   var firstName = userDoc.fullName ? userDoc.fullName.split(' ')[0] : 'Teacher';
+                %>
+                <div class="d-flex align-items-center gap-3 mb-1">
+                    <h2 class="h3 fw-bold mb-0"><%= greeting %>, <%= firstName %>!</h2>
+                    <% if(userDoc.status === 'Approved') { %>
+                        <span class="badge bg-success rounded-pill px-3 py-1"><i class="bi bi-check-circle me-1"></i> Approved Educator</span>
+                    <% } else { %>
+                        <span class="badge bg-warning  rounded-pill px-3 py-1"><i class="bi bi-hourglass-split me-1"></i> Pending Approval</span>
+                    <% } %>
+                </div>
+                <p class="text-secondary-theme mb-0"><%= new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="position-relative">
+                    <i class="bi bi-bell fs-4 text-secondary"></i>
+                </div>
+                <div class="rounded-circle bg-primary  d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; font-size: 1.2rem;">
+                    <%= firstName.charAt(0) %>
+                </div>
+            </div>
+        </div>
+
+        <% if(userDoc.status !== 'Approved') { %>
+            <div class="alert alert-warning border-0 shadow-sm mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <strong>Your account is pending admin approval.</strong> Some features like publishing courses and hosting live classes may be restricted until your profile is verified.
+            </div>
+        <% } %>
+
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm h-100 py-2 border-start border-4 border-primary">
+                    <div class="card-body px-3">
+                        <p class="text-secondary-theme small mb-1 fw-semibold text-uppercase">Total Courses</p>
+                        <h3 class="fw-bold mb-0"><%= typeof totalCourses !== 'undefined' ? totalCourses : 0 %></h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm h-100 py-2 border-start border-4 border-success">
+                    <div class="card-body px-3">
+                        <p class="text-secondary-theme small mb-1 fw-semibold text-uppercase">Published</p>
+                        <h3 class="fw-bold mb-0"><%= typeof publishedCourses !== 'undefined' ? publishedCourses : 0 %></h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm h-100 py-2 border-start border-4 border-secondary">
+                    <div class="card-body px-3">
+                        <p class="text-secondary-theme small mb-1 fw-semibold text-uppercase">Draft</p>
+                        <h3 class="fw-bold mb-0"><%= typeof draftCourses !== 'undefined' ? draftCourses : 0 %></h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm h-100 py-2 border-start border-4 border-info">
+                    <div class="card-body px-3">
+                        <p class="text-secondary-theme small mb-1 fw-semibold text-uppercase">Total Students</p>
+                        <h3 class="fw-bold mb-0"><%= typeof studentsCount !== 'undefined' ? studentsCount : 0 %></h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm h-100 py-2 border-start border-4 border-warning">
+                    <div class="card-body px-3">
+                        <p class="text-secondary-theme small mb-1 fw-semibold text-uppercase">Avg Progress</p>
+                        <h3 class="fw-bold mb-0"><%= typeof averageProgress !== 'undefined' ? averageProgress : 0 %>%</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card border-0 shadow-sm h-100 py-2 border-start border-4 border-danger">
+                    <div class="card-body px-3">
+                        <p class="text-secondary-theme small mb-1 fw-semibold text-uppercase">Completed</p>
+                        <h3 class="fw-bold mb-0"><%= typeof studentsCompleted !== 'undefined' ? studentsCompleted : 0 %></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Row -->
+        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-md-3">
+                <a href="/teacher/courses/new" class="btn btn-outline-primary w-100 py-3 rounded-3 fw-bold d-flex flex-column align-items-center gap-2">
+                    <i class="bi bi-plus-circle fs-3"></i> Create Course
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <a href="/teacher/classes/new" class="btn btn-outline-success w-100 py-3 rounded-3 fw-bold d-flex flex-column align-items-center gap-2">
+                    <i class="bi bi-camera-video fs-3"></i> Schedule Class
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="/teacher/test/create-test" class="btn btn-outline-info w-100 py-3 rounded-3 fw-bold d-flex flex-column align-items-center gap-2">
+                    <i class="bi bi-card-checklist fs-3"></i> Create Test
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <a href="/teacher/ai-tools" class="btn btn-primary w-100 py-3 rounded-3 fw-bold d-flex flex-column align-items-center gap-2 shadow-sm" style="background-image: linear-gradient(135deg, var(--lms-primary) 0%, #3b82f6 100%); border: none;">
+                    <i class="bi bi-robot fs-3"></i> Generate AI Content
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column -->
+            <div class="col-12 col-xl-8">
+                
+                <!-- My Courses -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header  border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">My Courses</h5>
+                        <a href="/teacher/courses" class="btn btn-sm btn-light">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <% if(typeof myCourses !== 'undefined' && myCourses.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Course Title</th>
+                                            <th>Status</th>
+                                            <th>Students</th>
+                                            <th>Materials</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% myCourses.slice(0, 5).forEach(function(course) { %>
+                                            <tr>
+                                                <td class="fw-semibold">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <div class="bg-primary-subtle rounded p-2 text-primary">
+                                                            <i class="bi bi-book"></i>
+                                                        </div>
+                                                        <%= course.title %>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <% if(course.status === 'Published') { %>
+                                                        <span class="badge bg-success-subtle text-success">Published</span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-secondary-subtle text-secondary">Draft</span>
+                                                    <% } %>
+                                                </td>
+                                                <td><i class="bi bi-people text-secondary-theme me-1"></i> <%= course.enrolledCount || 0 %></td>
+                                                <td><%= course.materialCount || 0 %> items</td>
+                                                <td class="text-end">
+                                                    <div class="btn-group">
+                                                        <a href="/teacher/courses/<%= course.id %>/edit" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                                        <a href="/teacher/courses/<%= course.id %>" class="btn btn-sm btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                                                        <a href="/teacher/analytics/course/<%= course.id %>" class="btn btn-sm btn-outline-info" title="Analytics"><i class="bi bi-graph-up"></i></a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-5">
+                                <i class="bi bi-folder-x display-1 text-secondary-theme mb-3 d-block opacity-50"></i>
+                                <h6 class="fw-bold">No courses found</h6>
+                                <p class="text-secondary-theme small mb-3">You haven't created any courses yet.</p>
+                                <a href="/teacher/courses/new" class="btn btn-primary btn-sm px-4">Create First Course</a>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Student Activity Chart -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header  border-bottom-0 pt-4 pb-2">
+                        <h5 class="fw-bold mb-0">Student Activity Overview</h5>
+                        <p class="text-secondary-theme small mb-0">Engagement across all your courses in the last 7 days</p>
+                    </div>
+                    <div class="card-body">
+                        <div style="height: 300px; width: 100%;">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Reviews -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header  border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Pending Homework Reviews</h5>
+                        <span class="badge bg-danger rounded-pill"><%= typeof pendingSubmissions !== 'undefined' ? pendingSubmissions : 0 %></span>
+                    </div>
+                    <div class="card-body">
+                        <% if(typeof recentActivity !== 'undefined' && recentActivity.filter(a => a.type === 'submission').length > 0) { %>
+                            <ul class="list-group list-group-flush">
+                                <% recentActivity.filter(a => a.type === 'submission').slice(0, 4).forEach(function(item) { %>
+                                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center border-0 border-bottom ">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="rounded-circle  d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 40px; height: 40px;">
+                                                <%= item.studentName.charAt(0) %>
+                                            </div>
+                                            <div>
+                                                <h6 class="fw-bold mb-0"><%= item.studentName %></h6>
+                                                <small class="text-secondary-theme">Submitted: <%= item.assignmentTitle %> • <%= new Date(item.date).toLocaleDateString() %></small>
+                                            </div>
+                                        </div>
+                                        <a href="/teacher/homework/<%= item.assignmentId %>/submissions/<%= item.submissionId %>" class="btn btn-sm btn-primary rounded-pill px-3">Grade Now</a>
+                                    </li>
+                                <% }); %>
+                            </ul>
+                        <% } else { %>
+                            <div class="text-center py-4">
+                                <i class="bi bi-check-circle display-4 text-success mb-2 d-block opacity-50"></i>
+                                <p class="text-secondary-theme mb-0">No pending submissions to review. Great job!</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Right Column -->
+            <div class="col-12 col-xl-4">
+                
+                <!-- Upcoming Live Classes -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header  border-bottom-0 pt-4 pb-2">
+                        <h5 class="fw-bold mb-0">Upcoming Live Classes</h5>
+                    </div>
+                    <div class="card-body">
+                        <% if(typeof upcomingClasses !== 'undefined' && upcomingClasses.length > 0) { %>
+                            <div class="timeline position-relative ps-4 border-start border-2 border-success border-opacity-25">
+                                <% upcomingClasses.slice(0, 4).forEach(function(session) { %>
+                                    <div class="position-relative mb-4">
+                                        <span class="position-absolute top-0 start-0 translate-middle p-2 bg-success border border-white border-3 rounded-circle" style="left: -16px !important;"></span>
+                                        <div class="ps-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <small class="text-success fw-bold"><i class="bi bi-clock"></i> <%= new Date(session.scheduledAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %></small>
+                                                <% if(session.platform === 'Zoom') { %>
+                                                    <span class="badge bg-info "><i class="bi bi-camera-video"></i> Zoom</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary"><%= session.platform || 'Live' %></span>
+                                                <% } %>
+                                            </div>
+                                            <h6 class="fw-bold mb-1"><%= session.title %></h6>
+                                            <p class="text-secondary-theme small mb-2"><%= session.courseTitle || 'General Class' %></p>
+                                            <div class="d-flex gap-2">
+                                                <a href="<%= session.meetingLink || '#' %>" target="_blank" class="btn btn-sm btn-success rounded-pill px-3">Start Class</a>
+                                                <a href="/teacher/classes/<%= session.id %>/edit" class="btn btn-sm btn-outline-secondary rounded-pill">Manage</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+                            <div class="d-grid mt-3">
+                                <a href="/teacher/classes" class="btn btn-sm btn-light">View All Classes</a>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4">
+                                <i class="bi bi-camera-video-off fs-1 text-secondary-theme mb-2 d-block"></i>
+                                <p class="text-secondary-theme small mb-3">No upcoming live classes scheduled.</p>
+                                <a href="/teacher/classes/new" class="btn btn-outline-success btn-sm">Schedule Now</a>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- AI Content Generator Shortcut -->
+                <div class="card border-0 shadow-sm mb-4 ">
+                    <div class="card-header border-bottom-0 pt-4 pb-2 bg-transparent">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-stars text-primary fs-5"></i>
+                            <h5 class="fw-bold mb-0">AI Assistant</h5>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-secondary-theme mb-3">Accelerate your content creation with Google Gemini AI.</p>
+                        <div class="d-grid gap-2">
+                            <a href="/teacher/ai-tools?tool=notes" class="card border-0 shadow-sm text-decoration-none">
+                                <div class="card-body p-3 d-flex align-items-center gap-3">
+                                    <div class="bg-primary-subtle text-primary rounded p-2"><i class="bi bi-journal-text fs-5"></i></div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 ">Generate Notes</h6>
+                                        <small class="text-secondary-theme">Create lesson plans instantly</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="/teacher/ai-tools?tool=mcq" class="card border-0 shadow-sm text-decoration-none">
+                                <div class="card-body p-3 d-flex align-items-center gap-3">
+                                    <div class="bg-success-subtle text-success rounded p-2"><i class="bi bi-ui-radios fs-5"></i></div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 ">Create MCQs</h6>
+                                        <small class="text-secondary-theme">Generate quiz questions</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="/teacher/ai-tools?tool=plan" class="card border-0 shadow-sm text-decoration-none">
+                                <div class="card-body p-3 d-flex align-items-center gap-3">
+                                    <div class="bg-warning-subtle text-warning rounded p-2"><i class="bi bi-calendar-range fs-5"></i></div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 ">Study Plan</h6>
+                                        <small class="text-secondary-theme">Design weekly curriculums</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Safe injection of analytics data or fallback
+        const rawData = <%- JSON.stringify(typeof analyticsData !== 'undefined' ? analyticsData : null) %>;
+        
+        const labels = rawData?.labels || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const viewData = rawData?.views || [12, 19, 3, 5, 2, 3, 15];
+        const submitData = rawData?.submissionRates || [2, 3, 20, 5, 1, 4, 10];
+
+        const ctx = document.getElementById('activityChart');
+        if(ctx) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Material Views',
+                            data: viewData,
+                            borderColor: '#1d4ed8',
+                            backgroundColor: 'rgba(29, 78, 216, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Assignments Submitted',
+                            data: submitData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { borderDash: [2, 4] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>

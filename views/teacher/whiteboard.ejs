@@ -1,0 +1,296 @@
+<%- include('../partials/header') %>
+<div class="d-flex w-100" style="min-height: 100vh;">
+  <%- include('../partials/teacher-sidebar') %>
+  
+  <main class="flex-grow-1 p-4 overflow-auto bg-light">
+    <!-- Header Title & Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="h3 fw-bold mb-1"><i class="bi bi-easel2 text-primary me-2"></i>Interactive Teacher Whiteboard</h2>
+        <p class="text-muted mb-0">Draw, illustrate concepts, and save digital board notes for your students.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button id="btn-clear" class="btn btn-outline-danger rounded-pill px-3 shadow-sm">
+          <i class="bi bi-trash me-1"></i> Clear Canvas
+        </button>
+        <button id="btn-download" class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold">
+          <i class="bi bi-download me-1"></i> Download Image
+        </button>
+      </div>
+    </div>
+
+    <!-- Whiteboard Toolbar Card -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <!-- Tools Group -->
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-semibold text-secondary small me-1">Tools:</span>
+          <button type="button" class="btn btn-outline-primary active rounded-pill btn-sm px-3 tool-btn" id="tool-pencil">
+            <i class="bi bi-pencil-fill me-1"></i> Pencil
+          </button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill btn-sm px-3 tool-btn" id="tool-eraser">
+            <i class="bi bi-eraser-fill me-1"></i> Eraser
+          </button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill btn-sm px-3 tool-btn" id="tool-line">
+            <i class="bi bi-dash-lg me-1"></i> Line
+          </button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill btn-sm px-3 tool-btn" id="tool-rect">
+            <i class="bi bi-square me-1"></i> Rectangle
+          </button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill btn-sm px-3 tool-btn" id="tool-circle">
+            <i class="bi bi-circle me-1"></i> Circle
+          </button>
+        </div>
+
+        <!-- Color Palette -->
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-semibold text-secondary small me-1">Colors:</span>
+          <div class="d-flex gap-1 align-items-center">
+            <button class="btn btn-sm rounded-circle color-picker-btn active" data-color="#000000" style="width:28px; height:28px; background:#000000; border:2px solid #ccc;"></button>
+            <button class="btn btn-sm rounded-circle color-picker-btn" data-color="#2563eb" style="width:28px; height:28px; background:#2563eb; border:2px solid #ccc;"></button>
+            <button class="btn btn-sm rounded-circle color-picker-btn" data-color="#dc2626" style="width:28px; height:28px; background:#dc2626; border:2px solid #ccc;"></button>
+            <button class="btn btn-sm rounded-circle color-picker-btn" data-color="#16a34a" style="width:28px; height:28px; background:#16a34a; border:2px solid #ccc;"></button>
+            <button class="btn btn-sm rounded-circle color-picker-btn" data-color="#d97706" style="width:28px; height:28px; background:#d97706; border:2px solid #ccc;"></button>
+            <button class="btn btn-sm rounded-circle color-picker-btn" data-color="#9333ea" style="width:28px; height:28px; background:#9333ea; border:2px solid #ccc;"></button>
+            <input type="color" id="custom-color" class="form-control form-control-color p-0 border-0 rounded-circle" style="width:28px; height:28px; cursor:pointer;" value="#000000" title="Choose custom color">
+          </div>
+        </div>
+
+        <!-- Size & Actions Group -->
+        <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold text-secondary small">Size:</span>
+            <input type="range" class="form-range" id="brush-size" min="1" max="50" value="4" style="width:100px;">
+            <span id="brush-size-val" class="badge bg-secondary rounded-pill" style="min-width:30px;">4px</span>
+          </div>
+
+          <div class="vr mx-1"></div>
+
+          <div class="d-flex gap-1">
+            <button class="btn btn-sm btn-light border rounded-circle" id="btn-undo" title="Undo"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button class="btn btn-sm btn-light border rounded-circle" id="btn-redo" title="Redo"><i class="bi bi-arrow-clockwise"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas Container Card -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+      <div class="card-body p-0 position-relative text-center bg-white" style="min-height: 600px;">
+        <canvas id="main-whiteboard" style="cursor: crosshair; touch-action: none; display: block; width: 100%; height: 600px; background-color: #ffffff;"></canvas>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('main-whiteboard');
+  const ctx = canvas.getContext('2d');
+  
+  // High DPI Canvas Scaling
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    
+    // Save image data before resize
+    let tempImage = null;
+    if (canvas.width > 0 && canvas.height > 0) {
+      tempImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
+    
+    canvas.width = rect.width * dpr;
+    canvas.height = 600 * dpr;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = '600px';
+    
+    ctx.scale(dpr, dpr);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    
+    // Fill white background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, rect.width, 600);
+    
+    if (tempImage) {
+      ctx.putImageData(tempImage, 0, 0);
+    }
+  }
+
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // Drawing State
+  let isDrawing = false;
+  let currentTool = 'pencil'; // pencil, eraser, line, rect, circle
+  let strokeColor = '#000000';
+  let strokeWidth = 4;
+  let startX = 0;
+  let startY = 0;
+  let snapshot = null;
+
+  // Undo / Redo Stack
+  const historyStack = [];
+  const redoStack = [];
+
+  function saveState() {
+    if (historyStack.length > 20) historyStack.shift();
+    historyStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    redoStack.length = 0; // clear redo
+  }
+
+  // Save initial state
+  saveState();
+
+  // Pointer position helper
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  // Start Drawing
+  function startDraw(e) {
+    isDrawing = true;
+    const pos = getPos(e);
+    startX = pos.x;
+    startY = pos.y;
+
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+
+    ctx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : strokeColor;
+    ctx.lineWidth = currentTool === 'eraser' ? strokeWidth * 3 : strokeWidth;
+
+    snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  }
+
+  // Drawing in progress
+  function draw(e) {
+    if (!isDrawing) return;
+    const pos = getPos(e);
+
+    if (currentTool === 'pencil' || currentTool === 'eraser') {
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    } else {
+      // Restore canvas snapshot for shape preview
+      ctx.putImageData(snapshot, 0, 0);
+      ctx.beginPath();
+      
+      if (currentTool === 'line') {
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(pos.x, pos.y);
+      } else if (currentTool === 'rect') {
+        ctx.strokeRect(startX, startY, pos.x - startX, pos.y - startY);
+      } else if (currentTool === 'circle') {
+        const radius = Math.sqrt(Math.pow(pos.x - startX, 2) + Math.pow(pos.y - startY, 2));
+        ctx.arc(startX, startY, radius, 0, 2 * Math.PI);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // Stop Drawing
+  function stopDraw() {
+    if (isDrawing) {
+      isDrawing = false;
+      ctx.closePath();
+      saveState();
+    }
+  }
+
+  // Event Listeners for Mouse and Touch
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseleave', stopDraw);
+
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); });
+  canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
+  canvas.addEventListener('touchend', stopDraw);
+
+  // Tool Selectors
+  const toolBtns = document.querySelectorAll('.tool-btn');
+  toolBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      toolBtns.forEach(b => {
+        b.classList.remove('btn-primary', 'active');
+        b.classList.add('btn-outline-secondary');
+      });
+      const target = e.currentTarget;
+      target.classList.remove('btn-outline-secondary');
+      target.classList.add('btn-primary', 'active');
+      currentTool = target.id.replace('tool-', '');
+    });
+  });
+
+  // Color Pickers
+  const colorBtns = document.querySelectorAll('.color-picker-btn');
+  const customColorInput = document.getElementById('custom-color');
+
+  colorBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      colorBtns.forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      strokeColor = e.target.dataset.color;
+      customColorInput.value = strokeColor;
+    });
+  });
+
+  customColorInput.addEventListener('input', (e) => {
+    colorBtns.forEach(b => b.classList.remove('active'));
+    strokeColor = e.target.value;
+  });
+
+  // Brush Size
+  const brushSizeInput = document.getElementById('brush-size');
+  const brushSizeVal = document.getElementById('brush-size-val');
+
+  brushSizeInput.addEventListener('input', (e) => {
+    strokeWidth = parseInt(e.target.value, 10);
+    brushSizeVal.textContent = strokeWidth + 'px';
+  });
+
+  // Clear Canvas
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    if (confirm('Are you sure you want to clear the canvas?')) {
+      const rect = canvas.getBoundingClientRect();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, rect.width, 600);
+      saveState();
+    }
+  });
+
+  // Download Image
+  document.getElementById('btn-download').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = `whiteboard-notes-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+
+  // Undo / Redo
+  document.getElementById('btn-undo').addEventListener('click', () => {
+    if (historyStack.length > 1) {
+      redoStack.push(historyStack.pop());
+      const prevState = historyStack[historyStack.length - 1];
+      ctx.putImageData(prevState, 0, 0);
+    }
+  });
+
+  document.getElementById('btn-redo').addEventListener('click', () => {
+    if (redoStack.length > 0) {
+      const nextState = redoStack.pop();
+      historyStack.push(nextState);
+      ctx.putImageData(nextState, 0, 0);
+    }
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

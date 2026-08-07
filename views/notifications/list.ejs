@@ -1,0 +1,201 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-lg-2 col-md-3">
+      <% if (userDoc.role === 'admin') { %>
+        <%- include('../partials/admin-sidebar') %>
+      <% } else if (userDoc.role === 'teacher') { %>
+        <%- include('../partials/teacher-sidebar') %>
+      <% } else { %>
+        <%- include('../partials/student-sidebar') %>
+      <% } %>
+    </div>
+    
+    <div class="col-lg-10 col-md-9">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-bell"></i> Notifications</h2>
+        <form action="/notifications/read-all" method="POST" class="d-inline">
+          <button type="submit" class="btn btn-outline-primary">
+            <i class="bi bi-check2-all"></i> Mark All Read
+          </button>
+        </form>
+      </div>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <%= success %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% } %>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <%= error %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% } %>
+
+      <!-- Filter Tabs -->
+      <ul class="nav nav-tabs mb-4" id="notificationTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab" aria-controls="all" aria-selected="true">All</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="unread-tab" data-bs-toggle="tab" data-bs-target="#unread" type="button" role="tab" aria-controls="unread" aria-selected="false">Unread</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="assignments-tab" data-bs-toggle="tab" data-bs-target="#assignments" type="button" role="tab" aria-controls="assignments" aria-selected="false">Assignments</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tests-tab" data-bs-toggle="tab" data-bs-target="#tests" type="button" role="tab" aria-controls="tests" aria-selected="false">Tests</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="live-tab" data-bs-toggle="tab" data-bs-target="#live" type="button" role="tab" aria-controls="live" aria-selected="false">Live Classes</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="achievements-tab" data-bs-toggle="tab" data-bs-target="#achievements" type="button" role="tab" aria-controls="achievements" aria-selected="false">Achievements</button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="notificationTabsContent">
+        <% 
+          const types = ['all', 'unread', 'assignment', 'test', 'live_class', 'achievement'];
+          const tabs = ['all', 'unread', 'assignments', 'tests', 'live', 'achievements'];
+          
+          tabs.forEach((tab, index) => { 
+            const typeFilter = types[index];
+            let filteredNotifs = notifications || [];
+            
+            if (typeFilter === 'unread') {
+              filteredNotifs = filteredNotifs.filter(n => !n.read);
+            } else if (typeFilter !== 'all') {
+              filteredNotifs = filteredNotifs.filter(n => n.type === typeFilter);
+            }
+        %>
+          <div class="tab-pane fade <%= index === 0 ? 'show active' : '' %>" id="<%= tab %>" role="tabpanel" aria-labelledby="<%= tab %>-tab">
+            
+            <div class="list-group notification-list" id="list-<%= tab %>">
+              <% if (filteredNotifs.length > 0) { %>
+                <% filteredNotifs.forEach(notification => { 
+                  let icon = 'bi-bell';
+                  let iconClass = 'text-primary';
+                  if (notification.type === 'assignment') { icon = 'bi-book'; iconClass = 'text-info'; }
+                  else if (notification.type === 'test') { icon = 'bi-file-earmark-text'; iconClass = 'text-warning'; }
+                  else if (notification.type === 'live_class') { icon = 'bi-camera-video'; iconClass = 'text-danger'; }
+                  else if (notification.type === 'achievement') { icon = 'bi-trophy'; iconClass = 'text-success'; }
+                  else if (notification.type === 'announcement') { icon = 'bi-megaphone'; iconClass = 'text-primary'; }
+                %>
+                  <div class="list-group-item list-group-item-action <%= !notification.read ? ' border-start border-primary border-4' : '' %>" id="notif-<%= notification.id %>">
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                      <div class="d-flex align-items-center w-100" style="cursor: pointer;" onclick="markRead('<%= notification.id %>')">
+                        <div class="fs-4 me-3 <%= iconClass %>">
+                          <i class="bi <%= icon %>"></i>
+                        </div>
+                        <div>
+                          <h6 class="mb-1 <%= !notification.read ? 'fw-bold' : '' %>"><%= notification.title %></h6>
+                          <p class="mb-1 text-secondary-theme small"><%= notification.message %></p>
+                          <small class="text-secondary-theme">
+                            <% if (notification.createdAt) { %>
+                              <%= new Date(notification.createdAt).toLocaleString() %>
+                            <% } else { %>
+                              Just now
+                            <% } %>
+                          </small>
+                        </div>
+                      </div>
+                      <div class="ms-3">
+                        <form action="/notifications/<%= notification.id %>/delete" method="POST" onsubmit="return confirm('Delete this notification?');">
+                          <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              <% } else { %>
+                <div class="text-center py-5 text-secondary-theme">
+                  <i class="bi bi-bell-slash fs-1 text-secondary mb-3 d-block"></i>
+                  <h5>No notifications yet</h5>
+                  <p>You're all caught up!</p>
+                </div>
+              <% } %>
+            </div>
+
+          </div>
+        <% }) %>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  // Mark single notification as read
+  async function markRead(id) {
+    try {
+      const response = await fetch(`/notifications/${id}/read`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      if (response.ok) {
+        const item = document.getElementById(`notif-${id}`);
+        if (item) {
+          item.classList.remove('', 'border-start', 'border-primary', 'border-4');
+          const title = item.querySelector('h6');
+          if (title) title.classList.remove('fw-bold');
+        }
+      }
+    } catch (err) {
+      console.error('Error marking as read:', err);
+    }
+  }
+
+  // Socket.io realtime notifications
+  if (typeof io !== 'undefined') {
+    const socket = io();
+    socket.on('connect', () => {
+      console.log('Connected to notification server');
+      // Authenticate socket with user ID if possible
+      socket.emit('authenticate', { uid: '<%= userDoc.uid %>' });
+    });
+
+    socket.on('notification', (data) => {
+      // Add to "All" list at top
+      const allList = document.getElementById('list-all');
+      if (allList) {
+        // Remove empty state if present
+        const emptyState = allList.querySelector('.text-center');
+        if (emptyState) emptyState.remove();
+
+        const notifHtml = `
+          <div class="list-group-item list-group-item-action  border-start border-primary border-4" id="notif-${data.id}">
+            <div class="d-flex w-100 justify-content-between align-items-center">
+              <div class="d-flex align-items-center w-100" style="cursor: pointer;" onclick="markRead('${data.id}')">
+                <div class="fs-4 me-3 text-primary">
+                  <i class="bi bi-megaphone"></i>
+                </div>
+                <div>
+                  <h6 class="mb-1 fw-bold">${data.title}</h6>
+                  <p class="mb-1 text-secondary-theme small">${data.message}</p>
+                  <small class="text-secondary-theme">Just now</small>
+                </div>
+              </div>
+              <div class="ms-3">
+                <form action="/notifications/${data.id}/delete" method="POST" onsubmit="return confirm('Delete this notification?');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        `;
+        allList.insertAdjacentHTML('afterbegin', notifHtml);
+      }
+    });
+  }
+</script>
+
+<%- include('../partials/footer') %>

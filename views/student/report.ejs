@@ -1,0 +1,165 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100 printable-section">
+  <div class="container py-4">
+
+    <!-- Actions bar (hidden during print) -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2 d-print-none">
+      <a href="/student/progress" class="btn btn-outline-secondary rounded-pill px-4 btn-sm"><i class="bi bi-arrow-left"></i> Back to Progress</a>
+      <div class="d-flex gap-2">
+        <button onclick="window.print();" class="btn btn-success  rounded-pill px-4 btn-sm fw-bold shadow-sm"><i class="bi bi-printer"></i> Print Report</button>
+        <a href="/student/report/download" class="btn btn-primary rounded-pill px-4 btn-sm fw-bold shadow-sm"><i class="bi bi-download"></i> Export PDF</a>
+      </div>
+    </div>
+
+    <!-- Printable Report Sheet -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 ">
+      
+      <!-- Report Header -->
+      <div class="row align-items-center mb-5 border-bottom pb-4">
+        <div class="col-md-8">
+          <h1 class="h3 fw-bold text-success mb-1">Student Performance Report</h1>
+          <span class="text-secondary small">Gamified Environmental Education Platform</span>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+          <span class="text-secondary-theme small d-block">Report Generated: <%= new Date().toLocaleDateString() %></span>
+          <span class="text-secondary-theme small d-block">Student ID: <%= userDoc.uid %></span>
+        </div>
+      </div>
+
+      <!-- Student context -->
+      <div class="row g-4 mb-5  p-4 rounded-4 border">
+        <div class="col-md-6">
+          <h3 class="h6 fw-bold text-success-emphasis mb-3">Student Details</h3>
+          <table class="table table-sm table-borderless mb-0 text-secondary small">
+            <tr>
+              <td class="fw-semibold " style="width: 120px;">Full Name:</td>
+              <td><%= userDoc.fullName %></td>
+            </tr>
+            <tr>
+              <td class="fw-semibold ">Email:</td>
+              <td><%= userDoc.email %></td>
+            </tr>
+            <tr>
+              <td class="fw-semibold ">Joined Platform:</td>
+              <td><%= userDoc.createdAt ? new Date(userDoc.createdAt).toLocaleDateString() : 'N/A' %></td>
+            </tr>
+          </table>
+        </div>
+        <div class="col-md-6 border-start ps-md-4">
+          <h3 class="h6 fw-bold text-success-emphasis mb-3">Academic Context</h3>
+          <table class="table table-sm table-borderless mb-0 text-secondary small">
+            <tr>
+              <td class="fw-semibold " style="width: 120px;">Institution:</td>
+              <td><%= userDoc.school || 'Eco Academy' %></td>
+            </tr>
+            <tr>
+              <td class="fw-semibold ">Class / Room:</td>
+              <td><%= userDoc.class || 'Default Class' %></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Progression scores -->
+      <h3 class="h5 fw-bold  border-bottom pb-2 mb-4">Progression Metrics Summary</h3>
+      
+      <div class="row g-4 mb-5 text-center">
+        <div class="col-6 col-md-3">
+          <div class="border rounded-4 p-3 ">
+            <span class="text-secondary small d-block mb-1">Current Level</span>
+            <span class="h4 fw-bold text-success">Level <%= stats.level %></span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="border rounded-4 p-3 ">
+            <span class="text-secondary small d-block mb-1">XP Points</span>
+            <span class="h4 fw-bold text-success"><%= stats.totalXp %> XP</span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="border rounded-4 p-3 ">
+            <span class="text-secondary small d-block mb-1">Badges Earned</span>
+            <span class="h4 fw-bold text-success"><%= stats.badgesCount %> Badges</span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="border rounded-4 p-3 ">
+            <span class="text-secondary small d-block mb-1">Average Quiz Score</span>
+            <span class="h4 fw-bold text-success"><%= stats.averageQuizScore %>%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Earned Certifications -->
+      <h3 class="h5 fw-bold  border-bottom pb-2 mb-4">Earned Certifications</h3>
+      <% if (certificates.length === 0) { %>
+        <p class="text-secondary-theme small">No verified certificates issued to this account.</p>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle text-secondary small">
+            <thead class="  fw-bold">
+              <tr>
+                <th>Certificate Number</th>
+                <th>Title / Type</th>
+                <th>Issued By</th>
+                <th>Issue Date</th>
+                <th>Verification Code</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% certificates.forEach(c => { %>
+                <tr>
+                  <td><strong><%= c.certificateNumber %></strong></td>
+                  <td><%= c.title %></td>
+                  <td><%= c.issuedBy %></td>
+                  <td><%= new Date(c.issueDate).toLocaleDateString() %></td>
+                  <td><code><%= c.verificationCode %></code></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+
+      <!-- Disclaimer seal -->
+      <div class="row align-items-end mt-5 pt-4 border-top">
+        <div class="col-md-8 text-secondary" style="font-size: 0.75rem;">
+          <p class="mb-0"><i class="bi bi-shield-fill-check text-success"></i> <strong>Verified Record:</strong> This document is generated on behalf of the Gamified Environmental Education Platform. Certificates can be verified online using their unique verification codes.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-4 mt-md-0">
+          <div class="d-inline-block text-center border-top pt-2" style="width: 180px;">
+            <span class="d-block small fw-bold ">EcoPlatform Verification</span>
+            <span class="text-secondary-theme" style="font-size: 0.65rem;">System Coordinator</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<style>
+  @media print {
+    body {
+      background: white !important;
+      color: black !important;
+    }
+    .d-print-none, nav, footer {
+      display: none !important;
+    }
+    .printable-section {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .card {
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+  }
+</style>
+
+<%- include('../partials/footer') %>

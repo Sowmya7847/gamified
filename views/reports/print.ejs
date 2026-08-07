@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+
+<main class="py-5  min-vh-100 printable-only">
+  <div class="container">
+    <div class="row border-bottom pb-4 mb-4 align-items-center">
+      <div class="col-8">
+        <h1 class="h3 fw-bold text-success mb-1">EcoPlatform - Verification Audit</h1>
+        <span class="text-secondary small">Gamified Environmental Science Records</span>
+      </div>
+      <div class="col-4 text-end">
+        <span class="d-block small text-secondary-theme">Generated: <%= new Date().toLocaleDateString() %></span>
+      </div>
+    </div>
+
+    <!-- Details placeholder -->
+    <div class=" p-4 rounded border mb-4 text-secondary small">
+      <h3 class="h6 fw-bold  mb-3">System Report Verification</h3>
+      <p class="mb-0">This document verifies performance logs on the platform. All student levels, XP growth brackets, and completed quizzes are archived securely inside the Firebase platform database.</p>
+    </div>
+
+    <div class="text-center mt-5">
+      <button onclick="window.print();" class="btn btn-success  px-5 rounded-pill d-print-none">Print Page</button>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

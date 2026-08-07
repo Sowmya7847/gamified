@@ -1,0 +1,119 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Header Actions -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <h1 class="display-6 fw-bold text-success-emphasis mb-1">My Eco-Badges Collection</h1>
+        <p class="text-secondary mb-0">Complete lessons, quizzes, and eco-challenges to unlock achievements and earn bonus XP.</p>
+      </div>
+      <div>
+        <a href="/student/xp-dashboard" class="btn btn-outline-success rounded-pill px-4 hover-translate">
+          <i class="bi bi-arrow-left"></i> Progression Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Category Tabs Navigation -->
+    <ul class="nav nav-pills nav-fill  shadow-sm rounded-pill p-1.5 mb-5 border gap-1" id="badgeCategories" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active rounded-pill px-3 py-2 fw-semibold text-secondary" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">All Badges</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-3 py-2 fw-semibold text-secondary" id="learning-tab" data-bs-toggle="tab" data-bs-target="#learning" type="button" role="tab">Learning</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-3 py-2 fw-semibold text-secondary" id="quiz-tab" data-bs-toggle="tab" data-bs-target="#quiz" type="button" role="tab">Quizzes</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-3 py-2 fw-semibold text-secondary" id="challenge-tab" data-bs-toggle="tab" data-bs-target="#challenge" type="button" role="tab">Challenges</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-3 py-2 fw-semibold text-secondary" id="streaks-tab" data-bs-toggle="tab" data-bs-target="#streaks" type="button" role="tab">Streaks</button>
+      </li>
+    </ul>
+
+    <!-- Tabs Content -->
+    <div class="tab-content" id="badgeTabContent">
+      
+      <!-- Loop renderer helper -->
+      <%
+        const renderBadgeGrid = (list) => {
+          if (list.length === 0) {
+            return `<div class="text-center py-4"><p class="text-secondary-theme small">No badges in this category.</p></div>`;
+          }
+          let html = '<div class="row g-4">';
+          list.forEach(b => {
+            const isUnlocked = unlockedIds.has(b.badgeId);
+            const lockClass = isUnlocked ? '' : 'opacity-60 grayscale  border-dashed';
+            const statusBadge = isUnlocked 
+              ? `<span class="badge bg-success  px-2 py-1 small rounded-pill mt-3"><i class="bi bi-check2"></i> Unlocked</span>` 
+              : `<span class="badge bg-secondary  px-2 py-1 small rounded-pill mt-3"><i class="bi bi-lock-fill"></i> Locked</span>`;
+            
+            html += `
+              <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center align-items-center justify-content-center  ${lockClass}">
+                  <div class="bg-${b.color || 'success'} bg-opacity-15 text-${b.color || 'success'} rounded-circle p-3.5 mb-3 d-inline-flex">
+                    <i class="bi ${b.icon || 'bi-patch-check-fill'} display-5"></i>
+                  </div>
+                  <h3 class="h5 fw-bold  mb-1">${b.title}</h3>
+                  <span class="badge  text-secondary border small mb-3">${b.category}</span>
+                  <p class="text-secondary-theme small max-w-sm mb-0">${b.description}</p>
+                  
+                  <div class="border-top w-100 mt-3 pt-2.5 small text-secondary">
+                    <strong>Reward:</strong> <span class="text-success fw-bold">+${b.xpReward} XP</span>
+                  </div>
+
+                  ${statusBadge}
+                </div>
+              </div>
+            `;
+          });
+          html += '</div>';
+          return html;
+        };
+      %>
+
+      <!-- Tab: All -->
+      <div class="tab-pane fade show active" id="all" role="tabpanel">
+        <%- renderBadgeGrid(badges) %>
+      </div>
+
+      <!-- Tab: Learning -->
+      <div class="tab-pane fade" id="learning" role="tabpanel">
+        <%- renderBadgeGrid(badges.filter(b => b.category === 'Learning')) %>
+      </div>
+
+      <!-- Tab: Quiz -->
+      <div class="tab-pane fade" id="quiz" role="tabpanel">
+        <%- renderBadgeGrid(badges.filter(b => b.category === 'Quiz')) %>
+      </div>
+
+      <!-- Tab: Challenge -->
+      <div class="tab-pane fade" id="challenge" role="tabpanel">
+        <%- renderBadgeGrid(badges.filter(b => b.category === 'Challenge')) %>
+      </div>
+
+      <!-- Tab: Streaks -->
+      <div class="tab-pane fade" id="streaks" role="tabpanel">
+        <%- renderBadgeGrid(badges.filter(b => b.category === 'Streak')) %>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<style>
+  .grayscale {
+    filter: grayscale(1);
+  }
+  .opacity-60 {
+    opacity: 0.65;
+  }
+</style>
+
+<%- include('./partials/footer') %>

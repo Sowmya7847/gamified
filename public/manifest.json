@@ -1,0 +1,21 @@
+{
+  "short_name": "EcoPlatform",
+  "name": "Gamified Environmental Education Platform",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=192&auto=format&fit=crop&q=60",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=512&auto=format&fit=crop&q=60",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#1b4332",
+  "theme_color": "#2d6a4f",
+  "display": "standalone",
+  "orientation": "portrait"
+}

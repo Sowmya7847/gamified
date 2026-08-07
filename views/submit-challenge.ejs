@@ -1,0 +1,187 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Error/Success -->
+    <% if (success) { %>
+      <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+
+    <!-- Resubmission Feedback alert banner -->
+    <% if (submission.status === 'resubmit_requested' && submission.feedback) { %>
+      <div class="alert alert-info border-0 bg-info bg-opacity-10 text-info-emphasis rounded-4 p-4 mb-4">
+        <h4 class="h6 fw-bold mb-1.5"><i class="bi bi-exclamation-triangle-fill text-info"></i> Teacher Resubmission Request</h4>
+        <p class="mb-0 text-secondary">"<%= submission.feedback %>"</p>
+        <span class="d-block small mt-2 fw-semibold text-secondary">Please revise your description or upload additional evidence as suggested above.</span>
+      </div>
+    <% } %>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="card border-0 shadow-sm rounded-4  overflow-hidden">
+          
+          <div class="card-header-gradient  p-4">
+            <span class="badge  bg-opacity-25 px-2.5 py-1.5 rounded-pill small mb-2"><%= challenge.category %></span>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-upload me-2"></i>Upload Evidence: <%= challenge.title %></h1>
+            <p class="-80 mb-0">Record your environmental task evidence and submit for teacher evaluation.</p>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <form action="/student/challenge/submit/<%= challenge.challengeId %>" method="POST" enctype="multipart/form-data" id="submissionForm">
+              
+              <!-- Journal description -->
+              <div class="mb-4">
+                <label for="description" class="form-label fw-bold text-success-emphasis">Activity Journal / Description</label>
+                <textarea class="form-control focus-ring-none  border-0" id="description" name="description" rows="5" placeholder="Detail your activity. Describe where, when, and what actions you took, including observations on the environment..." required><%= submission.description %></textarea>
+              </div>
+
+              <!-- Upload Drag and Drop zone -->
+              <div class="mb-4">
+                <label class="form-label fw-bold text-success-emphasis d-block">Upload Evidence Files (Photos, Videos, or PDFs)</label>
+                
+                <div class="dropzone-area p-4 border border-2 border-dashed border-success  rounded-4 text-center cursor-pointer" onclick="document.getElementById('evidenceFiles').click();">
+                  <i class="bi bi-cloud-arrow-up display-5 text-success mb-2 d-block"></i>
+                  <span class="fw-bold  d-block">Drag & Drop files here or click to browse</span>
+                  <span class="text-secondary-theme small">Max 5 files. Up to 10MB each. Supported: PNG, JPG, MP4, PDF.</span>
+                  <input type="file" id="evidenceFiles" name="evidenceFiles" class="d-none" multiple accept="image/*,video/mp4,.pdf" onchange="previewLocalFiles(this);">
+                </div>
+
+                <!-- Local File Previews Grid -->
+                <div id="localFilePreview" class="d-flex flex-wrap gap-3 mt-3"></div>
+              </div>
+
+              <!-- Currently Uploaded files in Draft -->
+              <% if (submission.files && submission.files.length > 0) { %>
+                <div class="mb-4">
+                  <label class="form-label fw-bold text-secondary small d-block">Saved Draft Attachments:</label>
+                  <div class="d-flex flex-wrap gap-3">
+                    <% submission.files.forEach(f => { %>
+                      <div class="card border border-2 rounded-4 p-2  text-center align-items-center justify-content-center" style="width: 120px; height: 110px;">
+                        <% if (f.type === 'image') { %>
+                          <img src="<%= f.url %>" class="img-fluid rounded-3 mb-1" style="max-height: 45px; object-fit: cover;" alt="Evidence">
+                        <% } else if (f.type === 'video') { %>
+                          <i class="bi bi-file-earmark-play-fill text-primary display-6 mb-1"></i>
+                        <% } else { %>
+                          <i class="bi bi-file-earmark-pdf-fill text-danger display-6 mb-1"></i>
+                        <% } %>
+                        <span class="d-block text-truncate w-100 small text-secondary" style="font-size: 0.6rem;" title="<%= f.name %>"><%= f.name %></span>
+                        <a href="<%= f.url %>" target="_blank" class="btn btn-outline-success btn-xs mt-1.5 rounded-pill px-2" style="font-size: 0.6rem;">Inspect</a>
+                      </div>
+                    <% }) %>
+                  </div>
+                </div>
+              <% } %>
+
+              <!-- Alert Info constraints -->
+              <div class="alert alert-warning border-0 bg-warning bg-opacity-10 text-warning-emphasis rounded-4 p-3 mb-4 small">
+                <h4 class="h6 fw-bold mb-1.5"><i class="bi bi-shield-exclamation me-1"></i> Submission Notice</h4>
+                <p class="mb-0">Finalizing submission locks the form. You cannot modify your text or files after final submit unless the teacher requests a resubmission.</p>
+              </div>
+
+              <!-- CTA buttons -->
+              <div class="d-flex gap-2.5 justify-content-end border-top pt-4">
+                <a href="/student/challenge/details/<%= challenge.challengeId %>" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                
+                <!-- Save Draft button -->
+                <button type="submit" class="btn btn-outline-success rounded-pill px-4" onclick="triggerDraftAction(event);">
+                  <i class="bi bi-save"></i> Save Draft
+                </button>
+                
+                <!-- Final Submit button -->
+                <button type="submit" class="btn btn-success rounded-pill px-5  shadow-sm hover-translate" onclick="return confirmFinalSubmit();">
+                  <i class="bi bi-send-fill me-1"></i> Final Submit
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  function previewLocalFiles(input) {
+    const previewGrid = document.getElementById('localFilePreview');
+    previewGrid.innerHTML = ''; // reset
+
+    if (input.files) {
+      if (input.files.length > 5) {
+        alert('You can only upload a maximum of 5 evidence files.');
+        input.value = ''; // Reset input
+        return;
+      }
+
+      Array.from(input.files).forEach(file => {
+        const reader = new FileReader();
+        const card = document.createElement('div');
+        card.className = 'card border border-2 rounded-4 p-2  text-center align-items-center justify-content-center';
+        card.style.width = '120px';
+        card.style.height = '110px';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'd-block text-truncate w-100 small text-secondary mt-1';
+        nameSpan.style.fontSize = '0.65rem';
+        nameSpan.textContent = file.name;
+
+        if (file.type.startsWith('image/')) {
+          const img = document.createElement('img');
+          img.className = 'img-fluid rounded-3 mb-1';
+          img.style.maxHeight = '45px';
+          img.style.objectFit = 'cover';
+          
+          reader.onload = function(e) {
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+          card.appendChild(img);
+        } else if (file.type.startsWith('video/')) {
+          const icon = document.createElement('i');
+          icon.className = 'bi bi-file-earmark-play-fill text-primary display-6 mb-1';
+          card.appendChild(icon);
+        } else {
+          const icon = document.createElement('i');
+          icon.className = 'bi bi-file-earmark-pdf-fill text-danger display-6 mb-1';
+          card.appendChild(icon);
+        }
+
+        card.appendChild(nameSpan);
+        previewGrid.appendChild(card);
+      });
+    }
+  }
+
+  function triggerDraftAction(e) {
+    e.preventDefault();
+    const form = document.getElementById('submissionForm');
+    form.action = '/student/challenge/save-draft/<%= challenge.challengeId %>';
+    
+    // Bypass description required checks for drafts
+    form.querySelector('textarea[name="description"]').required = false;
+    form.submit();
+  }
+
+  function confirmFinalSubmit() {
+    const desc = document.getElementById('description').value;
+    if (!desc.trim()) {
+      alert('Activity journal description is required for final submission.');
+      return false;
+    }
+    return confirm('Confirm final submit? This locks the submission form for teacher review.');
+  }
+</script>
+
+<%- include('./partials/footer') %>

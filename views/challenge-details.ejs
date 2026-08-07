@@ -1,0 +1,119 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<main class="flex-shrink-0 py-5">
+  <div class="container py-4">
+
+    <!-- Error feed -->
+    <% if (error) { %>
+      <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% } %>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+
+        <div class="card border-0 shadow-sm rounded-4  overflow-hidden mb-4">
+          <!-- Banner -->
+          <% if (challenge.coverImage) { %>
+            <div class="position-relative" style="height: 250px;">
+              <img src="<%= challenge.coverImage %>" class="w-100 h-100" style="object-fit: cover;" alt="Banner">
+              <div class="position-absolute bottom-0 start-0 w-100  bg-opacity-50  p-4">
+                <span class="badge bg-success px-3 py-1.5 rounded-pill mb-2"><%= challenge.category %></span>
+                <h1 class="h2 fw-bold mb-0"><%= challenge.title %></h1>
+              </div>
+            </div>
+          <% } else { %>
+            <div class="card-header-gradient  p-4 p-md-5">
+              <span class="badge  bg-opacity-25 px-3 py-1.5 rounded-pill mb-2"><%= challenge.category %></span>
+              <h1 class="display-6 fw-bold mb-0"><%= challenge.title %></h1>
+            </div>
+          <% } %>
+
+          <div class="card-body p-4 p-md-5">
+            <!-- Summary specs grid -->
+            <div class="row g-3 text-center border-bottom pb-4 mb-4">
+              <div class="col-6 col-md-3 border-end">
+                <span class="text-secondary small d-block mb-1">Eco-Points</span>
+                <span class="h4 fw-bold text-success"><%= challenge.points %> Pts</span>
+              </div>
+              <div class="col-6 col-md-3 border-end">
+                <span class="text-secondary small d-block mb-1">Difficulty</span>
+                <span class="h4 fw-bold text-primary"><%= challenge.difficulty %></span>
+              </div>
+              <div class="col-6 col-md-3 border-end">
+                <span class="text-secondary small d-block mb-1">Duration</span>
+                <span class="h4 fw-bold "><%= challenge.estimatedDuration %></span>
+              </div>
+              <div class="col-6 col-md-3">
+                <span class="text-secondary small d-block mb-1">Deadline</span>
+                <span class="h4 fw-bold text-danger" style="font-size: 1rem;"><%= challenge.deadline ? new Date(challenge.deadline).toLocaleDateString() : 'None' %></span>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-1.5 mb-2">Challenge Objective</h3>
+            <p class="text-secondary mb-4 leading-relaxed"><%= challenge.description %></p>
+
+            <!-- Instructions -->
+            <h3 class="h5 fw-bold text-success-emphasis border-bottom pb-1.5 mb-2">Task Instructions</h3>
+            <p class="text-secondary mb-4  rounded-4 p-3 border" style="white-space: pre-line;"><%= challenge.instructions %></p>
+
+            <!-- Attachment File -->
+            <% if (challenge.attachmentUrl) { %>
+              <div class="p-3  rounded-4 border d-flex align-items-center justify-content-between mb-4">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-file-earmark-pdf-fill text-danger display-6"></i>
+                  <div>
+                    <span class="d-block fw-bold small ">Step-by-step Guide Attachment</span>
+                    <span class="text-secondary-theme small" style="font-size: 0.7rem;">Download PDF instructions for this drive.</span>
+                  </div>
+                </div>
+                <a href="<%= challenge.attachmentUrl %>" target="_blank" class="btn btn-outline-success rounded-pill btn-sm px-3 fw-bold">Download</a>
+              </div>
+            <% } %>
+
+            <!-- Workflow guidelines alert -->
+            <div class="alert alert-info border-0 bg-info bg-opacity-10 text-info-emphasis rounded-4 p-3 mb-4 small">
+              <h4 class="h6 fw-bold mb-1.5"><i class="bi bi-info-circle me-1"></i> Challenge Workflow Policy</h4>
+              <ul class="mb-0 ps-3">
+                <li>Click <strong>"Accept Challenge"</strong> to enroll.</li>
+                <li>Go outside, complete the physical activity (e.g. plant a seed, sort household plastics), and take photos/videos as evidence.</li>
+                <li>Upload your files here and describe your work. You can save your draft progress at any time.</li>
+              </ul>
+            </div>
+
+            <!-- Actions buttons -->
+            <div class="d-flex gap-2.5 justify-content-end border-top pt-4">
+              <a href="/student/challenge/challenge-list" class="btn btn-outline-secondary rounded-pill px-4">Browse Challenges</a>
+              
+              <% if (submission) { %>
+                <% if (['accepted', 'draft', 'resubmit_requested'].includes(submission.status)) { %>
+                  <a href="/student/challenge/submit/<%= challenge.challengeId %>" class="btn btn-success rounded-pill px-5  shadow-sm hover-translate">
+                    <i class="bi bi-upload"></i> Upload Evidence
+                  </a>
+                <% } else { %>
+                  <a href="/student/challenge/submission-details/<%= submission.submissionId %>" class="btn btn-outline-success rounded-pill px-4">
+                    <i class="bi bi-eye"></i> View My Submission
+                  </a>
+                <% } %>
+              <% } else { %>
+                <form action="/student/challenge/accept/<%= challenge.challengeId %>" method="POST">
+                  <button type="submit" class="btn btn-success rounded-pill px-5  shadow-sm hover-translate" onclick="return confirm('Do you want to enroll in this challenge task?');">
+                    <i class="bi bi-check-lg"></i> Accept Challenge
+                  </button>
+                </form>
+              <% } %>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('./partials/footer') %>

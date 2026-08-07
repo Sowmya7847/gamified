@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+
+    <div class="row g-4">
+      <!-- Teacher Sidebar -->
+      <%- include('../partials/teacher-sidebar') %>
+
+      <!-- AI Tools main console -->
+      <div class="col-lg-9">
+        
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+          <div>
+            <h1 class="h3 fw-bold text-success-emphasis mb-1"><i class="bi bi-robot text-success"></i> AI Assistant Tools</h1>
+            <p class="text-secondary small mb-0">Automate curriculum summaries, generate quizzes, and draft student revision assignments.</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Quiz Builder link -->
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center ">
+              <div class="icon-placeholder mx-auto mb-3 bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-puzzle fs-4"></i>
+              </div>
+              <h3 class="h6 fw-bold mb-1">AI Quiz Generator</h3>
+              <p class="text-secondary-theme small mb-4">Generate MCQ or True/False questions by topic and difficulty level. Review and edit before save.</p>
+              <div class="mt-auto">
+                <a href="/teacher/quiz-generator" class="btn btn-primary w-100  rounded-pill btn-sm">Build AI Quiz</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lesson generator link -->
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center ">
+              <div class="icon-placeholder mx-auto mb-3 bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-file-earmark-text fs-4"></i>
+              </div>
+              <h3 class="h6 fw-bold mb-1">AI Lesson Generator</h3>
+              <p class="text-secondary-theme small mb-4">Generate curriculum learning objectives, key definitions, summaries, and revision notes.</p>
+              <div class="mt-auto">
+                <a href="/teacher/lesson-generator" class="btn btn-primary w-100  rounded-pill btn-sm">Build AI Lesson</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

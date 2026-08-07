@@ -1,0 +1,87 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="flex-shrink-0 py-5  min-vh-100">
+  <div class="container py-4">
+    <div class="row g-4">
+      <%- include('../partials/teacher-sidebar') %>
+
+      <div class="col-lg-9">
+        <!-- Header -->
+        <div class="p-4 rounded-4 shadow-sm  mb-4" style="background: linear-gradient(135deg, #1d4ed8, #2563eb);">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="badge  bg-opacity-25 px-3 py-1 rounded-pill fw-semibold mb-2 d-inline-block">ASSIGNMENTS</span>
+              <h1 class="h3 fw-bold mb-1">Manage Homework</h1>
+              <p class="mb-0 -75 small">Create and track student assignment submissions.</p>
+            </div>
+            <a href="/homework/create" class="btn btn-light fw-semibold rounded-pill px-4">
+              <i class="bi bi-plus-circle me-1"></i> New Assignment
+            </a>
+          </div>
+        </div>
+
+        <% if (success) { %>
+          <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+            <i class="bi bi-check-circle me-2"></i><%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% } %>
+        <% if (error) { %>
+          <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i><%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% } %>
+
+        <!-- Assignments List -->
+        <% if (assignments.length === 0) { %>
+          <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="bi bi-journal-text display-4 text-secondary-theme mb-3"></i>
+            <h5 class="text-secondary-theme">No Assignments Created Yet</h5>
+            <p class="text-secondary-theme small">Create your first assignment to get started.</p>
+            <a href="/homework/create" class="btn btn-primary rounded-pill px-4 mx-auto" style="width: fit-content;">
+              <i class="bi bi-plus-circle me-1"></i> Create Assignment
+            </a>
+          </div>
+        <% } else { %>
+          <div class="row g-3">
+            <% assignments.forEach(a => { %>
+              <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 p-4 ">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                      <div class="d-flex align-items-center gap-2 mb-1">
+                        <h5 class="fw-bold  mb-0"><%= a.title %></h5>
+                        <% if (a.pendingCount > 0) { %>
+                          <span class="badge bg-warning  rounded-pill"><%= a.pendingCount %> Pending</span>
+                        <% } %>
+                      </div>
+                      <p class="text-secondary-theme small mb-2"><%= a.description || 'No description provided.' %></p>
+                      <div class="d-flex gap-3 small text-secondary">
+                        <span><i class="bi bi-calendar me-1"></i>Due: <%= a.dueDate ? new Date(a.dueDate._seconds ? a.dueDate._seconds * 1000 : a.dueDate).toLocaleDateString() : 'No deadline' %></span>
+                        <span><i class="bi bi-star me-1"></i>Max: <%= a.maxMarks %> marks</span>
+                        <span><i class="bi bi-people me-1"></i><%= a.submissionCount %> submitted</span>
+                        <% if (a.allowLateSubmission) { %><span class="text-success"><i class="bi bi-clock me-1"></i>Late OK</span><% } %>
+                      </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <a href="/homework/<%= a.id %>/submissions" class="btn btn-sm btn-outline-primary rounded-pill">
+                        <i class="bi bi-eye me-1"></i>Submissions
+                      </a>
+                      <form method="POST" action="/homework/<%= a.id %>/delete" onsubmit="return confirm('Delete this assignment?')">
+                        <button class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

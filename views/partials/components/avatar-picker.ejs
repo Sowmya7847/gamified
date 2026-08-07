@@ -1,0 +1,303 @@
+<!-- Avatar Picker Modal (Instagram-style) -->
+<div class="modal fade" id="avatarPickerModal" tabindex="-1" aria-labelledby="avatarPickerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <!-- Modal Header -->
+      <div class="modal-header border-bottom-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="modal-title fw-bold" id="avatarPickerModalLabel">Change profile photo</h5>
+          <p class="text-secondary-theme small mb-0" id="avatarPickerSubtitle">Pick the look that feels most like you.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <!-- Primary Action Sheet (Visible initially) -->
+      <div class="modal-body p-4" id="avatarPrimaryActions">
+        <div class="d-grid gap-2">
+          <button class="btn btn-light btn-lg text-start fw-semibold py-3 border-0 shadow-sm rounded-3 d-flex align-items-center justify-content-between" onclick="showAvatarSection('presets')">
+            <span><i class="bi bi-emoji-smile text-primary me-2 fs-5"></i> Choose Avatar</span>
+            <i class="bi bi-chevron-right text-secondary-theme"></i>
+          </button>
+          
+          <button class="btn btn-light btn-lg text-start fw-semibold py-3 border-0 shadow-sm rounded-3 d-flex align-items-center justify-content-between" onclick="showAvatarSection('upload')">
+            <span><i class="bi bi-cloud-arrow-up text-primary me-2 fs-5"></i> Upload Photo</span>
+            <i class="bi bi-chevron-right text-secondary-theme"></i>
+          </button>
+
+          <% if(userDoc && userDoc.avatar && userDoc.avatar.type === 'upload') { %>
+          <button class="btn btn-light btn-lg text-start fw-semibold py-3 border-0 shadow-sm rounded-3 d-flex align-items-center justify-content-between text-danger" onclick="removePhoto()">
+            <span><i class="bi bi-trash me-2 fs-5"></i> Remove Photo</span>
+          </button>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Preset Avatars Section -->
+      <div class="modal-body p-4 d-none" id="avatarPresetSection">
+        <button class="btn btn-link text-decoration-none text-secondary-theme p-0 mb-3" onclick="showAvatarSection('main')">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        
+        <!-- Live Preview -->
+        <div class="text-center mb-4">
+          <p class="text-secondary-theme small fw-semibold text-uppercase mb-2 tracking-wider">Preview</p>
+          <img id="presetPreviewImg" src="<%= userDoc?.avatar && userDoc.avatar.type === 'preset' ? userDoc.avatar.imageUrl : (typeof PRESET_AVATARS !== 'undefined' && PRESET_AVATARS.length > 0 ? PRESET_AVATARS[0].imageUrl : '') %>" alt="Preview" class="rounded-circle shadow-sm border border-4 border-white mb-2 object-fit-cover" width="100" height="100" style="transition: all 0.2s;">
+          <h6 class="fw-bold mb-0" id="presetPreviewTitle"><%= userDoc?.avatar && userDoc.avatar.type === 'preset' ? (typeof PRESET_AVATARS !== 'undefined' ? PRESET_AVATARS.find(p => p.id === userDoc.avatar.id)?.title : '') : (typeof PRESET_AVATARS !== 'undefined' && PRESET_AVATARS.length > 0 ? PRESET_AVATARS[0].title : '') %></h6>
+        </div>
+
+        <ul class="nav nav-pills nav-fill  p-1 rounded-pill mb-3" id="avatarTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill fw-semibold py-1" id="tab-study" data-bs-toggle="tab" data-bs-target="#pane-study" type="button" role="tab">Study</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-semibold py-1" id="tab-personality" data-bs-toggle="tab" data-bs-target="#pane-personality" type="button" role="tab">Personality</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-semibold py-1" id="tab-colors" data-bs-toggle="tab" data-bs-target="#pane-colors" type="button" role="tab">Colors</button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="avatarTabContent" style="max-height: 250px; overflow-y: auto; overflow-x: hidden;">
+          <!-- Study Category -->
+          <div class="tab-pane fade show active" id="pane-study" role="tabpanel">
+            <div class="row row-cols-3 row-cols-md-4 g-2">
+              <% if (typeof PRESET_AVATARS !== 'undefined') { PRESET_AVATARS.filter(a => a.category === 'Study Vibes').forEach(function(preset) { %>
+                <div class="col">
+                  <div class="card border-0 bg-transparent text-center cursor-pointer avatar-preset-card rounded-4 p-1 <%= userDoc?.avatar && userDoc.avatar.id === preset.id ? 'border-primary bg-primary-subtle' : '' %>" 
+                       onclick="selectPreset('<%= preset.id %>', '<%= `https://api.dicebear.com/9.x/${preset.style}/svg?seed=${preset.seed}&backgroundColor=${preset.color}` %>', '<%= preset.title %>')" 
+                       id="preset-card-<%= preset.id %>">
+                    <img src="<%= `https://api.dicebear.com/9.x/${preset.style}/svg?seed=${preset.seed}&backgroundColor=${preset.color}` %>" class="rounded-circle object-fit-cover w-100 mb-1">
+                  </div>
+                </div>
+              <% }); } %>
+            </div>
+          </div>
+          
+          <!-- Personality Category -->
+          <div class="tab-pane fade" id="pane-personality" role="tabpanel">
+            <div class="row row-cols-3 row-cols-md-4 g-2">
+              <% if (typeof PRESET_AVATARS !== 'undefined') { PRESET_AVATARS.filter(a => a.category === 'Personality').forEach(function(preset) { %>
+                <div class="col">
+                  <div class="card border-0 bg-transparent text-center cursor-pointer avatar-preset-card rounded-4 p-1 <%= userDoc?.avatar && userDoc.avatar.id === preset.id ? 'border-primary bg-primary-subtle' : '' %>" 
+                       onclick="selectPreset('<%= preset.id %>', '<%= `https://api.dicebear.com/9.x/${preset.style}/svg?seed=${preset.seed}&backgroundColor=${preset.color}` %>', '<%= preset.title %>')"
+                       id="preset-card-<%= preset.id %>">
+                    <img src="<%= `https://api.dicebear.com/9.x/${preset.style}/svg?seed=${preset.seed}&backgroundColor=${preset.color}` %>" class="rounded-circle object-fit-cover w-100 mb-1">
+                  </div>
+                </div>
+              <% }); } %>
+            </div>
+          </div>
+
+          <!-- Color Themes Category -->
+          <div class="tab-pane fade" id="pane-colors" role="tabpanel">
+            <div class="row row-cols-3 row-cols-md-4 g-2">
+              <% if (typeof PRESET_AVATARS !== 'undefined') { PRESET_AVATARS.filter(a => a.category === 'Color Themes').forEach(function(preset) { %>
+                <div class="col">
+                  <div class="card border-0 bg-transparent text-center cursor-pointer avatar-preset-card rounded-4 p-1 <%= userDoc?.avatar && userDoc.avatar.id === preset.id ? 'border-primary bg-primary-subtle' : '' %>" 
+                       onclick="selectPreset('<%= preset.id %>', '<%= `https://api.dicebear.com/9.x/${preset.style}/svg?seed=${preset.seed}&backgroundColor=${preset.color}` %>', '<%= preset.title %>')"
+                       id="preset-card-<%= preset.id %>">
+                    <img src="<%= `https://api.dicebear.com/9.x/${preset.style}/svg?seed=${preset.seed}&backgroundColor=${preset.color}` %>" class="rounded-circle object-fit-cover w-100 mb-1">
+                  </div>
+                </div>
+              <% }); } %>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-grid mt-4">
+          <button class="btn btn-primary rounded-pill py-2 fw-semibold shadow-sm" id="savePresetBtn" onclick="savePresetAvatar()" disabled>Save Avatar</button>
+        </div>
+      </div>
+
+      <!-- Upload Photo Section -->
+      <div class="modal-body p-4 d-none" id="avatarUploadSection">
+        <button class="btn btn-link text-decoration-none text-secondary-theme p-0 mb-3" onclick="showAvatarSection('main')">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+
+        <div class="text-center mb-4">
+          <div class="position-relative d-inline-block">
+            <img id="uploadPreviewImg" src="<%= userDoc.avatar && userDoc.avatar.type === 'upload' ? userDoc.avatar.imageUrl : '/images/default-avatar.png' %>" alt="Upload Preview" class="rounded-circle shadow-sm border border-4 border-white object-fit-cover " width="120" height="120">
+            <div class="position-absolute bottom-0 end-0 bg-primary  rounded-circle p-2 shadow" style="transform: translate(-10%, -10%); cursor: pointer;" onclick="document.getElementById('avatarUploadInput').click();">
+              <i class="bi bi-camera"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center px-3 mb-4">
+          <input type="file" id="avatarUploadInput" class="d-none" accept="image/jpeg, image/png, image/webp" onchange="handleUploadPreview(event)">
+          <p class="text-secondary-theme small">Supported formats: JPG, PNG, WEBP. Max size: 5MB.<br>Image will be center-cropped automatically.</p>
+        </div>
+
+        <div class="d-grid">
+          <button class="btn btn-primary rounded-pill py-2 fw-semibold shadow-sm" id="saveUploadBtn" onclick="saveUploadAvatar()" disabled>Upload & Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cursor-pointer { cursor: pointer; }
+  .avatar-preset-card { transition: all 0.2s ease; border: 2px solid transparent !important; }
+  .avatar-preset-card:hover { transform: translateY(-2px); background-color: var(--bs-light) !important; }
+  .avatar-preset-card.border-primary { border-color: var(--bs-primary) !important; }
+</style>
+
+<script>
+  let selectedPresetId = null;
+  let selectedUploadFile = null;
+
+  function showAvatarSection(section) {
+    document.getElementById('avatarPrimaryActions').classList.add('d-none');
+    document.getElementById('avatarPresetSection').classList.add('d-none');
+    document.getElementById('avatarUploadSection').classList.add('d-none');
+    
+    if (section === 'main') {
+      document.getElementById('avatarPrimaryActions').classList.remove('d-none');
+      document.getElementById('avatarPickerSubtitle').innerText = "Pick the look that feels most like you.";
+    } else if (section === 'presets') {
+      document.getElementById('avatarPresetSection').classList.remove('d-none');
+      document.getElementById('avatarPickerSubtitle').innerText = "Choose from our curated collection.";
+    } else if (section === 'upload') {
+      document.getElementById('avatarUploadSection').classList.remove('d-none');
+      document.getElementById('avatarPickerSubtitle').innerText = "Upload a photo from your device.";
+    }
+  }
+
+  function selectPreset(id, url, title) {
+    selectedPresetId = id;
+    
+    // Update preview
+    document.getElementById('presetPreviewImg').src = url;
+    document.getElementById('presetPreviewTitle').innerText = title;
+    
+    // Update selection styling
+    document.querySelectorAll('.avatar-preset-card').forEach(el => {
+      el.classList.remove('border-primary', 'bg-primary-subtle');
+    });
+    const card = document.getElementById('preset-card-' + id);
+    if(card) {
+      card.classList.add('border-primary', 'bg-primary-subtle');
+    }
+    
+    // Enable save button
+    document.getElementById('savePresetBtn').disabled = false;
+  }
+
+  function handleUploadPreview(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File is too large. Maximum size is 5MB.");
+      return;
+    }
+
+    selectedUploadFile = file;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('uploadPreviewImg').src = e.target.result;
+      document.getElementById('saveUploadBtn').disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateGlobalAvatars(newUrl) {
+    // Update all avatars on the page without reload
+    document.querySelectorAll('[data-user-avatar="<%= userDoc.uid || userDoc.id %>"]').forEach(img => {
+      img.src = newUrl;
+    });
+    
+    // Show toast
+    const toast = document.createElement('div');
+    toast.className = 'position-fixed bottom-0 end-0 p-3';
+    toast.style.zIndex = '1100';
+    toast.innerHTML = `
+      <div class="toast align-items-center text-bg-success border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body fw-semibold"><i class="bi bi-check-circle me-2"></i> Avatar updated ✨</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close" onclick="this.parentElement.parentElement.remove()"></button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+    
+    // Hide modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('avatarPickerModal'));
+    if (modal) modal.hide();
+  }
+
+  async function savePresetAvatar() {
+    if (!selectedPresetId) return;
+    
+    const btn = document.getElementById('savePresetBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/profile/avatar/preset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ presetId: selectedPresetId })
+      });
+      const data = await res.json();
+      
+      if (data.success && data.avatar) {
+        updateGlobalAvatars(data.avatar.imageUrl);
+      } else {
+        alert(data.error || "Couldn't update your profile photo.");
+      }
+    } catch(e) {
+      alert("Network error. Please try again.");
+    } finally {
+      btn.innerHTML = originalText;
+    }
+  }
+
+  async function saveUploadAvatar() {
+    if (!selectedUploadFile) return;
+
+    const btn = document.getElementById('saveUploadBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+    btn.disabled = true;
+
+    const formData = new FormData();
+    formData.append('avatar', selectedUploadFile);
+
+    try {
+      const res = await fetch('/profile/avatar/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      
+      if (data.success && data.avatar) {
+        updateGlobalAvatars(data.avatar.imageUrl);
+      } else {
+        alert(data.error || "Photo couldn't be uploaded.");
+      }
+    } catch(e) {
+      alert("Network error. Please try again.");
+    } finally {
+      btn.innerHTML = originalText;
+    }
+  }
+
+  async function removePhoto() {
+    if(!confirm("Remove profile photo?")) return;
+    
+    try {
+      const res = await fetch('/profile/avatar/remove', { method: 'POST' });
+      const data = await res.json();
+      if(data.success && data.avatar) {
+        updateGlobalAvatars(data.avatar.imageUrl);
+      }
+    } catch(e) {
+      alert("Failed to remove avatar.");
+    }
+  }
+</script>
